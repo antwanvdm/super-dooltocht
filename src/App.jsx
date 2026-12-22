@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, useLocation } from 'react-router';
 import Home from './components/Home';
 import MazeGame from './components/maze/MazeGame';
 import MinigamePreview from './components/MinigamePreview';

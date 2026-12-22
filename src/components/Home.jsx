@@ -1,5 +1,5 @@
 import { useState, useEffect, useReducer, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { getTheme } from '../utils/themes';
 import { getCompletedMazes, getSavedFriends, getGameState, clearGameState, getUserSettings, saveUserSettings } from '../utils/localStorage';
 import { useSyncToServer } from '../hooks/useSyncToServer';

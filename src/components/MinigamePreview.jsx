@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { getTheme } from '../utils/themes';
 import { lazyRetry } from '../utils/lazyRetry';
 import { fetchChessPuzzles } from '../utils/chessApi';

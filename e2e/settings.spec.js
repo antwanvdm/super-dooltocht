@@ -137,7 +137,7 @@ test.describe('Home – Settings flow', () => {
     await expect(storyMode).toBeVisible();
     await optionsPanel
       .locator('label')
-      .filter({ hasText: 'Verhaaltjessommen' })
+      .filter({ hasText: 'Contextsommen' })
       .click();
     await expect(storyMode).toBeChecked();
   });

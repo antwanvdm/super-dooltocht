@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import Confetti from '../../Confetti';
 
 function WinScreen({ theme, friendlies, collectedFriends, modalInteractionReady, onNewAdventure }) {

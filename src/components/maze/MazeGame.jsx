@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router';
 import { getTheme } from '../../utils/themes';
 import { generateMaze, generateMultiFloorMaze, placeChallenges, placeFriendlies, getStartPosition, getEndPosition } from '../../utils/mazeGenerator';
 import { incrementCompletedMazes, saveGameState, getGameState, clearGameState, addSavedFriends } from '../../utils/localStorage';
