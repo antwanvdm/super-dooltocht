@@ -78,6 +78,46 @@ describe('getAvailableGameTypes', () => {
     });
   });
 
+  describe('Story problem mode', () => {
+    it('replaces standard games with the two story formats for arithmetic operations', () => {
+      const types = getAvailableGameTypes({
+        arithmeticMode: 'story',
+        enabledOperations: { add: true },
+      });
+
+      expect(types).toContain('story-multiple-choice');
+      expect(types).toContain('story-input');
+      expect(types).not.toContain('multiple-choice');
+      expect(types).not.toContain('memory');
+      expect(types).not.toContain('puzzle');
+      expect(types).not.toContain('darts');
+    });
+
+    it('keeps other enabled exercise games in story problem mode', () => {
+      const types = getAvailableGameTypes({
+        arithmeticMode: 'story',
+        enabledOperations: { mul: true, money: true },
+      });
+
+      expect(types).toContain('story-multiple-choice');
+      expect(types).toContain('story-input');
+      expect(types).toContain('makeAmount');
+      expect(types).not.toContain('multiple-choice');
+    });
+
+    it('does not add story formats when only other exercise types are enabled', () => {
+      const types = getAvailableGameTypes({
+        arithmeticMode: 'story',
+        enabledOperations: { money: true, fractions: true },
+      });
+
+      expect(types).not.toContain('story-multiple-choice');
+      expect(types).not.toContain('story-input');
+      expect(types).toContain('makeAmount');
+      expect(types).toContain('fractionIdentify');
+    });
+  });
+
   // ============================================
   // SPECIAL MATH TYPES
   // ============================================
@@ -889,6 +929,8 @@ describe('GAME_NAMES', () => {
   it('should have a display name for every possible game type', () => {
     const allGameTypes = [
       'multiple-choice',
+      'story-multiple-choice',
+      'story-input',
       'memory',
       'puzzle',
       'darts',

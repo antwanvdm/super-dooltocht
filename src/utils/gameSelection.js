@@ -3,6 +3,7 @@
 
 // Standaard minigames voor reguliere sommen (add/sub/mul)
 export const STANDARD_GAMES = ['multiple-choice', 'memory', 'puzzle', 'darts'];
+export const STORY_PROBLEM_GAMES = ['story-multiple-choice', 'story-input'];
 
 // Money minigames
 export const MONEY_GAMES = ['makeAmount', 'countMoney', 'smartPay', 'change'];
@@ -139,6 +140,8 @@ export const VERKEER_GAMES = [
 
 export const GAME_NAMES = {
   'multiple-choice': 'Kies het antwoord',
+  'story-multiple-choice': 'Verhaaltjessom: kies het antwoord',
+  'story-input': 'Verhaaltjessom: vul het antwoord in',
   memory: 'Memory',
   puzzle: 'Sommenblad',
   darts: 'Darts',
@@ -253,7 +256,11 @@ export const getAvailableGameTypes = (mathSettings) => {
   const availableTypes = [];
 
   if (hasStandardOps) {
-    availableTypes.push(...STANDARD_GAMES);
+    availableTypes.push(
+      ...(mathSettings?.arithmeticMode === 'story'
+        ? STORY_PROBLEM_GAMES
+        : STANDARD_GAMES),
+    );
   }
   if (hasPlaceValue) {
     availableTypes.push('placeValue');

@@ -26,6 +26,7 @@ const PLAYER_EMOJIS = [
 const DEFAULT_SETTINGS = {
   exerciseCategory: 'rekenen',
   ops: { add: false, sub: false, mul: false, div: false, placeValue: false, lovingHearts: false, money: false, fractions: false, getallenrij: false },
+  arithmeticMode: 'normal',
   maxValue: 100,
   mulTables: 'easy',
   addSubMode: 'beyond',
@@ -89,6 +90,7 @@ const sanitizeSavedMathSettings = (ms) => {
 const buildInitialSettings = (saved) => ({
   exerciseCategory: saved?.exerciseCategory || DEFAULT_SETTINGS.exerciseCategory,
   ops: { ...DEFAULT_SETTINGS.ops, ...(saved?.ops || {}) },
+  arithmeticMode: saved?.arithmeticMode || DEFAULT_SETTINGS.arithmeticMode,
   maxValue: saved?.maxValue || DEFAULT_SETTINGS.maxValue,
   mulTables: saved?.mulTables || DEFAULT_SETTINGS.mulTables,
   addSubMode: saved?.addSubMode || DEFAULT_SETTINGS.addSubMode,
@@ -205,7 +207,7 @@ function Home({ disabled = false }) {
 
   // Convenience aliases so the JSX can stay readable
   const {
-    exerciseCategory, ops, maxValue, mulTables, addSubMode, beyondDigits,
+    exerciseCategory, ops, arithmeticMode, maxValue, mulTables, addSubMode, beyondDigits,
     placeValueLevel, moneyMaxAmount, moneyIncludeCents, tijdOps, clockLevel,
     clock24h, clockWords, timeAwarenessDagen, timeAwarenessMaanden,
     timeAwarenessSeizoen, timeCalcLevel, timeCalc24h, taalOps,
@@ -341,6 +343,7 @@ function Home({ disabled = false }) {
     } else {
       mathSettings = {
         enabledOperations: ops,
+        arithmeticMode,
         maxValue: Number(maxValue),
         mulTables: mulTables,
         addSubMode: addSubMode,

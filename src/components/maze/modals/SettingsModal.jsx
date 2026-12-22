@@ -32,6 +32,18 @@ function SettingsModal({ mathSettings, playerEmoji, onClose }) {
             <span className="text-2xl sm:text-3xl mr-2">{playerEmoji}</span> Speler Keuzes
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            {mathSettings.arithmeticMode === 'story' &&
+              (mathSettings.enabledOperations.add ||
+                mathSettings.enabledOperations.sub ||
+                mathSettings.enabledOperations.mul ||
+                mathSettings.enabledOperations.div) && (
+              <div className="sm:col-span-2 bg-indigo-50 rounded-xl p-4">
+                <h4 className="font-bold text-indigo-800 mb-1">📖 Oefenvorm</h4>
+                <p className="text-sm text-indigo-700">
+                  Verhaaltjessommen — meerkeuze en zelf invullen
+                </p>
+              </div>
+            )}
             {mathSettings.enabledOperations.add && (
               <div className="bg-blue-50 rounded-xl p-4">
                 <h4 className="font-bold text-blue-800 mb-2">➕ Optellen</h4>

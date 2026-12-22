@@ -7,6 +7,8 @@ import Confetti from '../Confetti';
 // Lazy-loaded component registry – components are only fetched when first rendered
 const GAME_COMPONENTS = {
   'multiple-choice': lazy(() => lazyRetry(() => import('./MultipleChoice'))),
+  'story-multiple-choice': lazy(() => lazyRetry(() => import('./StoryProblemMultipleChoice'))),
+  'story-input': lazy(() => lazyRetry(() => import('./StoryProblemInput'))),
   'memory': lazy(() => lazyRetry(() => import('./MemoryGame'))),
   'puzzle': lazy(() => lazyRetry(() => import('./MathPuzzle'))),
   'darts': lazy(() => lazyRetry(() => import('./DartsGame'))),

@@ -6,6 +6,8 @@ import Confetti from '../../Confetti';
 // Re-use the same GAME_COMPONENTS registry from ChallengeModal
 const GAME_COMPONENTS = {
   'multiple-choice': lazy(() => lazyRetry(() => import('../../minigames/MultipleChoice'))),
+  'story-multiple-choice': lazy(() => lazyRetry(() => import('../../minigames/StoryProblemMultipleChoice'))),
+  'story-input': lazy(() => lazyRetry(() => import('../../minigames/StoryProblemInput'))),
   'memory': lazy(() => lazyRetry(() => import('../../minigames/MemoryGame'))),
   'puzzle': lazy(() => lazyRetry(() => import('../../minigames/MathPuzzle'))),
   'darts': lazy(() => lazyRetry(() => import('../../minigames/DartsGame'))),

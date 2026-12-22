@@ -46,4 +46,21 @@ test.describe('Minigame Preview Page', () => {
     // Engels has a direction selector
     await expect(page.getByText('Richting:')).toBeVisible();
   });
+
+  test('should open both story problem formats', async ({ page }) => {
+    await page.goto('/#/preview-minigames');
+
+    await page.getByRole('button', { name: 'Verhaaltjessom: kies het antwoord' }).click();
+    await expect(
+      page.getByText('Lees het verhaaltje en kies het antwoord.'),
+    ).toBeVisible();
+    await expect(page.getByText(/Hoeveel/)).toBeVisible();
+    await page.getByText('✕').click();
+
+    await page.getByRole('button', { name: 'Verhaaltjessom: vul het antwoord in' }).click();
+    await expect(
+      page.getByText('Lees het verhaaltje en vul het antwoord in.'),
+    ).toBeVisible();
+    await expect(page.getByRole('spinbutton', { name: 'Jouw antwoord' })).toBeVisible();
+  });
 });

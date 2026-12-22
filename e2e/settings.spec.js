@@ -121,6 +121,27 @@ test.describe('Home – Settings flow', () => {
     await expect(page.getByText('Plussommen tot:')).toBeVisible();
   });
 
+  test('can select story problem mode for arithmetic operations', async ({
+    page,
+  }) => {
+    await page.locator('label').filter({ hasText: 'Plussommen' }).click();
+
+    const optionsPanel = page.getByTestId('math-options-panel');
+    const storyModeSelector =
+      'input[name="arithmeticMode"][value="story"]';
+    const storyMode = optionsPanel.locator(storyModeSelector);
+    await expect(
+      optionsPanel.getByRole('heading', { name: /Opties/ }),
+    ).toBeVisible();
+    await expect(optionsPanel.getByText('Oefenvorm:')).toBeVisible();
+    await expect(storyMode).toBeVisible();
+    await optionsPanel
+      .locator('label')
+      .filter({ hasText: 'Verhaaltjessommen' })
+      .click();
+    await expect(storyMode).toBeChecked();
+  });
+
   test('toggling Keersommen shows table selection', async ({ page }) => {
     await page.locator('label').filter({ hasText: 'Keersommen' }).click();
 

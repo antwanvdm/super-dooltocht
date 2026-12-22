@@ -69,6 +69,13 @@ const randBetween = (min, max) => {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 };
 
+const createArithmeticProblem = (a, operator, b, answer, type) => ({
+  question: `${a} ${operator} ${b}`,
+  answer,
+  type,
+  operands: [a, b],
+});
+
 // Helper: bepaal het tiental van een getal
 const getTens = (n) => Math.floor(n / 10) * 10;
 
@@ -82,11 +89,7 @@ const generateAddition = (max, mode, beyondDigits, attempts = 0) => {
       // Fallback: kies gewoon een simpele som binnen max
       const a = randBetween(1, Math.floor(max / 2));
       const b = randBetween(1, Math.min(5, max - a));
-      return {
-        question: `${a} + ${b}`,
-        answer: a + b,
-        type: 'addition',
-      };
+      return createArithmeticProblem(a, '+', b, a + b, 'addition');
     }
 
     const a = randBetween(Math.max(1, Math.floor(max * 0.2)), max - 1);
@@ -97,11 +100,7 @@ const generateAddition = (max, mode, beyondDigits, attempts = 0) => {
       return generateAddition(max, mode, beyondDigits, attempts + 1);
     }
     const b = randBetween(1, maxB);
-    return {
-      question: `${a} + ${b}`,
-      answer: a + b,
-      type: 'addition',
-    };
+    return createArithmeticProblem(a, '+', b, a + b, 'addition');
   }
 
   // Buiten het tiental
@@ -112,11 +111,7 @@ const generateAddition = (max, mode, beyondDigits, attempts = 0) => {
     if (attempts > 20) {
       const a = randBetween(1, Math.floor(max / 2));
       const b = randBetween(1, Math.min(9, max - a));
-      return {
-        question: `${a} + ${b}`,
-        answer: a + b,
-        type: 'addition',
-      };
+      return createArithmeticProblem(a, '+', b, a + b, 'addition');
     }
 
     const a = randBetween(Math.max(10, Math.floor(max * 0.3)), max - 9);
@@ -128,11 +123,7 @@ const generateAddition = (max, mode, beyondDigits, attempts = 0) => {
       return generateAddition(max, mode, beyondDigits, attempts + 1);
     }
     const b = randBetween(minB, maxB);
-    return {
-      question: `${a} + ${b}`,
-      answer: a + b,
-      type: 'addition',
-    };
+    return createArithmeticProblem(a, '+', b, a + b, 'addition');
   } else if (beyondDigits === 'tens') {
     // Met tiental: bijv. 78+13=91
     // Guard: bij kleine max (bijv. 20) is er niet genoeg ruimte voor tientallen
@@ -141,11 +132,7 @@ const generateAddition = (max, mode, beyondDigits, attempts = 0) => {
     }
     const a = randBetween(Math.max(10, Math.floor(max * 0.3)), max - 11);
     const b = randBetween(10, Math.min(99, max - a));
-    return {
-      question: `${a} + ${b}`,
-      answer: a + b,
-      type: 'addition',
-    };
+    return createArithmeticProblem(a, '+', b, a + b, 'addition');
   } else {
     // Met honderdtal: bijv. 178+123=301
     // Guard: bij kleine max is er niet genoeg ruimte voor honderdtallen
@@ -154,11 +141,7 @@ const generateAddition = (max, mode, beyondDigits, attempts = 0) => {
     }
     const a = randBetween(Math.max(100, Math.floor(max * 0.3)), max - 100);
     const b = randBetween(100, Math.min(999, max - a));
-    return {
-      question: `${a} + ${b}`,
-      answer: a + b,
-      type: 'addition',
-    };
+    return createArithmeticProblem(a, '+', b, a + b, 'addition');
   }
 };
 
@@ -171,7 +154,7 @@ const generateSubtraction = (max, mode, beyondDigits, attempts = 0) => {
     if (attempts > 20) {
       const a = randBetween(2, max);
       const b = randBetween(1, Math.min(a - 1, 5));
-      return { question: `${a} - ${b}`, answer: a - b, type: 'subtraction' };
+      return createArithmeticProblem(a, '-', b, a - b, 'subtraction');
     }
 
     const a = randBetween(Math.max(11, Math.floor(max * 0.3)), max);
@@ -182,11 +165,7 @@ const generateSubtraction = (max, mode, beyondDigits, attempts = 0) => {
       return generateSubtraction(max, mode, beyondDigits, attempts + 1);
     }
     const b = randBetween(1, maxB);
-    return {
-      question: `${a} - ${b}`,
-      answer: a - b,
-      type: 'subtraction',
-    };
+    return createArithmeticProblem(a, '-', b, a - b, 'subtraction');
   }
 
   // Buiten het tiental
@@ -197,7 +176,7 @@ const generateSubtraction = (max, mode, beyondDigits, attempts = 0) => {
     if (attempts > 20) {
       const a = randBetween(11, max);
       const b = randBetween(1, Math.min(9, a - 1));
-      return { question: `${a} - ${b}`, answer: a - b, type: 'subtraction' };
+      return createArithmeticProblem(a, '-', b, a - b, 'subtraction');
     }
 
     const a = randBetween(Math.max(11, Math.floor(max * 0.3)), max);
@@ -209,11 +188,7 @@ const generateSubtraction = (max, mode, beyondDigits, attempts = 0) => {
       return generateSubtraction(max, mode, beyondDigits, attempts + 1);
     }
     const b = randBetween(minB, maxB);
-    return {
-      question: `${a} - ${b}`,
-      answer: a - b,
-      type: 'subtraction',
-    };
+    return createArithmeticProblem(a, '-', b, a - b, 'subtraction');
   } else if (beyondDigits === 'tens') {
     // Met tiental: bijv. 61-39=22
     // Guard: bij kleine max niet genoeg ruimte voor tientallen
@@ -222,11 +197,7 @@ const generateSubtraction = (max, mode, beyondDigits, attempts = 0) => {
     }
     const a = randBetween(Math.max(20, Math.floor(max * 0.4)), max);
     const b = randBetween(10, Math.min(99, a - 1));
-    return {
-      question: `${a} - ${b}`,
-      answer: a - b,
-      type: 'subtraction',
-    };
+    return createArithmeticProblem(a, '-', b, a - b, 'subtraction');
   } else {
     // Met honderdtal: bijv. 461-239=222
     // Guard: bij kleine max niet genoeg ruimte voor honderdtallen
@@ -235,11 +206,7 @@ const generateSubtraction = (max, mode, beyondDigits, attempts = 0) => {
     }
     const a = randBetween(Math.max(200, Math.floor(max * 0.4)), max);
     const b = randBetween(100, Math.min(999, a - 1));
-    return {
-      question: `${a} - ${b}`,
-      answer: a - b,
-      type: 'subtraction',
-    };
+    return createArithmeticProblem(a, '-', b, a - b, 'subtraction');
   }
 };
 
@@ -277,11 +244,13 @@ const generateMultiplication = (mulTables) => {
   const multiplier = randBetween(1, 10);
 
   // Tafel altijd als tweede getal: 1x5, 2x5, 3x5 (tafel van 5)
-  return {
-    question: `${multiplier} × ${table}`,
-    answer: multiplier * table,
-    type: 'multiplication',
-  };
+  return createArithmeticProblem(
+    multiplier,
+    '×',
+    table,
+    multiplier * table,
+    'multiplication',
+  );
 };
 
 const generateDivision = (mulTables) => {
@@ -318,11 +287,7 @@ const generateDivision = (mulTables) => {
   const multiplier = randBetween(1, 10);
   const product = multiplier * table;
 
-  return {
-    question: `${product} ÷ ${table}`,
-    answer: multiplier,
-    type: 'division',
-  };
+  return createArithmeticProblem(product, '÷', table, multiplier, 'division');
 };
 
 // Getallen begrijpen: wat is het tiental/eenheid/honderdtal/duizendtal van een getal

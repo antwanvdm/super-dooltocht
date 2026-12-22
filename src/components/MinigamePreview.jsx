@@ -6,6 +6,7 @@ import { fetchChessPuzzles } from '../utils/chessApi';
 import {
   GAME_NAMES,
   STANDARD_GAMES,
+  STORY_PROBLEM_GAMES,
   MONEY_GAMES,
   CLOCK_GAMES,
   SPELLING_GAMES,
@@ -27,6 +28,8 @@ import {
 // Lazy-loaded minigame components (same as ChallengeModal)
 const GAME_COMPONENTS = {
   'multiple-choice': lazy(() => lazyRetry(() => import('./minigames/MultipleChoice'))),
+  'story-multiple-choice': lazy(() => lazyRetry(() => import('./minigames/StoryProblemMultipleChoice'))),
+  'story-input': lazy(() => lazyRetry(() => import('./minigames/StoryProblemInput'))),
   'memory': lazy(() => lazyRetry(() => import('./minigames/MemoryGame'))),
   'puzzle': lazy(() => lazyRetry(() => import('./minigames/MathPuzzle'))),
   'darts': lazy(() => lazyRetry(() => import('./minigames/DartsGame'))),
@@ -121,7 +124,7 @@ const CATEGORIES = [
     name: 'Rekenen',
     emoji: '🧮',
     color: 'from-blue-500 to-indigo-600',
-    games: [...STANDARD_GAMES, 'placeValue', 'lovingHearts', 'getallenrijQuiz'],
+    games: [...STANDARD_GAMES, ...STORY_PROBLEM_GAMES, 'placeValue', 'lovingHearts', 'getallenrijQuiz'],
     settings: [
       { key: 'maxValue', label: 'Plus/min tot', type: 'select', options: [
         { value: 20, label: '20' }, { value: 50, label: '50' }, { value: 100, label: '100' },
@@ -352,6 +355,7 @@ const CATEGORIES = [
 
 // Full mathSettings that enables everything, so every minigame works
 const PREVIEW_SETTINGS = {
+  arithmeticMode: 'story',
   enabledOperations: {
     add: true, sub: true, mul: true, div: true,
     placeValue: true, lovingHearts: true, money: true, clock: true,

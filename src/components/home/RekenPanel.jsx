@@ -1,6 +1,6 @@
 export default function RekenPanel({ settings, dispatch, set, canStart }) {
   const {
-    ops, maxValue, mulTables, addSubMode, beyondDigits,
+    ops, arithmeticMode, maxValue, mulTables, addSubMode, beyondDigits,
     placeValueLevel, moneyMaxAmount, moneyIncludeCents, fractionLevel, getallenrijLevel,
   } = settings;
 
@@ -50,11 +50,43 @@ export default function RekenPanel({ settings, dispatch, set, canStart }) {
         )}
       </div>
 
-      {/* Niveau */}
-      <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-7 border-2 border-green-100">
+      {/* Opties */}
+      <div data-testid="math-options-panel" className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-7 border-2 border-green-100">
         <h3 className="flex items-center gap-3 text-lg font-bold text-gray-700 mb-6">
-          <span className="text-2xl">📊</span> Niveau
+          <span className="text-2xl">📊</span> Opties
         </h3>
+
+        {(ops.add || ops.sub || ops.mul || ops.div) && (
+          <div className="mb-5 border-b border-green-200 pb-5">
+            <p className="mb-2 text-sm font-medium text-gray-600">Oefenvorm:</p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { key: 'normal', label: 'Normaal', desc: 'Standaard rekensommen' },
+                { key: 'story', label: 'Contextsommen', desc: 'Reken met een verhaaltje' },
+              ].map(({ key, label, desc }) => (
+                <label
+                  key={key}
+                  className={`flex min-h-11 flex-col justify-center rounded-xl p-2 text-sm cursor-pointer transition-all ${
+                    arithmeticMode === key
+                      ? 'bg-indigo-500 text-white shadow-md'
+                      : 'bg-white text-gray-700 hover:bg-indigo-50 border border-gray-200'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="arithmeticMode"
+                    value={key}
+                    checked={arithmeticMode === key}
+                    onChange={(e) => set('arithmeticMode', e.target.value)}
+                    className="sr-only"
+                  />
+                  <span className="font-semibold">{label}</span>
+                  <span className={`text-xs ${arithmeticMode === key ? 'text-white/80' : 'text-gray-500'}`}>{desc}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Plus/Min niveau */}
         {(ops.add || ops.sub) && (
@@ -359,7 +391,7 @@ export default function RekenPanel({ settings, dispatch, set, canStart }) {
 
         {/* Geen opties geselecteerd */}
         {!ops.add && !ops.sub && !ops.mul && !ops.div && !ops.placeValue && !ops.lovingHearts && !ops.money && !ops.fractions && !ops.getallenrij && (
-          <p className="text-sm text-gray-500 italic">Kies eerst een soort som om niveau-opties te zien</p>
+          <p className="text-sm text-gray-500 italic">Kies eerst een soort som om de opties te zien</p>
         )}
       </div>
     </>
