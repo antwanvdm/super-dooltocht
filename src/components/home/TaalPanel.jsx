@@ -1,3 +1,5 @@
+import { SPELLING_CATEGORIES, SPELLING_GROUPS } from '../../utils/languageData';
+
 export default function TaalPanel({ settings, dispatch, set }) {
   const {
     taalOps, spellingCategories, includeThemeVocabulary, includeThemeReading,
@@ -60,44 +62,43 @@ export default function TaalPanel({ settings, dispatch, set }) {
         {taalOps.spelling && (
           <>
             <p className="text-sm font-medium text-gray-600 mb-3">✏️ Spellingcategorieën:</p>
-            <div className="space-y-1.5 mb-4">
-              {[
-                { id: 1, label: '✂️ Hakwoord', desc: 'kat' },
-                { id: 2, label: '🎵 Zingwoord', desc: 'zing' },
-                { id: 3, label: '💨 Luchtwoord', desc: 'lucht' },
-                { id: 4, label: '🪵 Plankwoord', desc: 'plank' },
-                { id: 5, label: '👂 Eer-oor-eur-eel', desc: 'beer, hoor, geur, geel' },
-                { id: 6, label: '🌈 Aai-ooi-oei', desc: 'haai, mooi, loei' },
-                { id: 7, label: '✨ Eeuw-ieuw', desc: 'leeuw, nieuw' },
-                { id: 8, label: '📏 Langermaakwoord', desc: 'hart, vind' },
-                { id: 11, label: '🔊 Lange klank', desc: 'maan, boom, vuur' },
-                { id: 12, label: '🧩 Samenstelling', desc: 'voetbal, regenjas' },
-                { id: 13, label: '🔠 Hoofdletters', desc: 'Jan, Amsterdam' },
-                { id: 9, label: '🐣 Verkleinwoord', desc: 'huisje, bloempje' },
-                { id: 10, label: '👥 Meervoud', desc: 'katten, auto\'s' },
-              ].map(({ id, label, desc }) => {
-                const active = spellingCategories.includes(id);
+            <div className="space-y-2 mb-4">
+              {SPELLING_GROUPS.map((group) => {
+                const categories = group.categories.map((id) => SPELLING_CATEGORIES.find((cat) => cat.id === id));
+                const selectedCount = group.categories.filter((id) => spellingCategories.includes(id)).length;
                 return (
-                  <label
-                    key={id}
-                    className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all text-sm ${
-                      active
-                        ? 'bg-rose-500 text-white shadow-sm'
-                        : 'bg-white text-gray-700 hover:bg-rose-50 border border-gray-200'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={active}
-                      onChange={() => dispatch({ type: 'TOGGLE_SPELLING_CATEGORY', id })}
-                      className="sr-only"
-                    />
-                    <div>
-                      <span className="font-medium">{label}</span>
-                      <span className={`ml-2 text-xs ${active ? 'text-white/80' : 'text-gray-500'}`}>{desc}</span>
+                  <details key={group.id} className="rounded-lg border border-gray-200 bg-white">
+                    <summary className="min-h-11 cursor-pointer px-3 py-2 text-sm font-semibold text-gray-700">
+                      {group.icon} {group.name} <span className="text-xs font-normal text-gray-500">({selectedCount}/{categories.length} gekozen)</span>
+                    </summary>
+                    <div className="space-y-1.5 px-2 pb-2">
+                      {categories.map((category) => {
+                        const active = spellingCategories.includes(category.id);
+                        return (
+                          <label
+                            key={category.id}
+                            className={`flex min-h-11 items-center justify-between gap-2 p-2 rounded-lg cursor-pointer transition-all text-sm ${
+                              active
+                                ? 'bg-rose-500 text-white shadow-sm'
+                                : 'bg-gray-50 text-gray-700 hover:bg-rose-50 border border-gray-200'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={active}
+                              onChange={() => dispatch({ type: 'TOGGLE_SPELLING_CATEGORY', id: category.id })}
+                              className="sr-only"
+                            />
+                            <div>
+                              <span className="font-medium">{category.icon} {category.name}</span>
+                              <span className={`ml-2 text-xs ${active ? 'text-white/80' : 'text-gray-500'}`}>{category.example}</span>
+                            </div>
+                            {active && <span>✓</span>}
+                          </label>
+                        );
+                      })}
                     </div>
-                    {active && <span>✓</span>}
-                  </label>
+                  </details>
                 );
               })}
             </div>

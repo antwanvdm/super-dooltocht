@@ -23,10 +23,20 @@ import {
   generateEnglishTypeWord,
   generateEnglishConnectPairs,
   generateWrongTransforms,
+  generateSpellingDictationProblem,
+  generateSpellingChoiceProblem,
+  generateSpellingVerbProblem,
+  getCompatibleSpellingCategoryGroup,
+  hasCompatibleSpellingCategories,
+  spellingCategoriesAreCompatible,
 } from '../languageAdapter';
 import {
   SPELLING_CATEGORIES,
   SPELLING_WORDS,
+  SPELLING_GROUPS,
+  SPELLING_DICTATION,
+  SPELLING_WRONG_SPELLINGS,
+  SPELLING_VERBS,
   GENERAL_VOCABULARY,
   READING_TEXTS,
   ENGLISH_VOCABULARY,
@@ -111,7 +121,7 @@ describe('generateSpellingProblem', () => {
       expect(problem.categoryId).toBeTruthy();
       expect(problem.categoryName).toBeTruthy();
       expect(problem.rule).toBeTruthy();
-      expect(problem.allCategories).toHaveLength(13);
+      expect(problem.allCategories).toBe(SPELLING_CATEGORIES);
     }
   });
 
@@ -209,6 +219,38 @@ describe('generateProblemsFromDifferentCategories', () => {
     expect(uniqueIds.size).toBe(4);
   });
 
+  describe('compatible spelling category choices', () => {
+    it('excludes overlapping topics, even after replacing a shared word', () => {
+      expect(SPELLING_WORDS[19]).not.toContain('katten');
+      expect(SPELLING_WORDS[19]).toContain('bakker');
+      expect(SPELLING_DICTATION[19].some(({ word }) => word === 'bakker')).toBe(true);
+      expect(spellingCategoriesAreCompatible(10, 19)).toBe(false);
+      expect(spellingCategoriesAreCompatible(10, 29)).toBe(false);
+      expect(spellingCategoriesAreCompatible(19, 20)).toBe(false);
+      expect(spellingCategoriesAreCompatible(8, 11)).toBe(false);
+      expect(spellingCategoriesAreCompatible(1, 16)).toBe(false);
+      expect(spellingCategoriesAreCompatible(1, 2)).toBe(true);
+      expect(hasCompatibleSpellingCategories({ spellingCategories: [10, 19] })).toBe(false);
+    });
+
+    it('selects only mutually compatible topics from the active selection', () => {
+      const settings = { spellingCategories: [1, 10, 19, 29] };
+      expect(hasCompatibleSpellingCategories(settings)).toBe(true);
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const group = getCompatibleSpellingCategoryGroup(settings);
+        expect(group.length).toBeGreaterThanOrEqual(2);
+        expect(group.length).toBeLessThanOrEqual(4);
+        expect(group.every((id) => settings.spellingCategories.includes(id))).toBe(true);
+        for (let index = 0; index < group.length; index++) {
+          for (const other of group.slice(index + 1)) {
+            expect(spellingCategoriesAreCompatible(group[index], other)).toBe(true);
+          }
+        }
+      }
+      expect(getCompatibleSpellingCategoryGroup({ spellingCategories: [10, 19] })).toEqual([]);
+    });
+  });
+
   it('should respect the selected category count', () => {
     const settings = { spellingCategories: [1, 3] };
     const problems = generateProblemsFromDifferentCategories(settings, 4);
@@ -248,6 +290,94 @@ describe('generateWrongCategories', () => {
   it('should return requested count', () => {
     const wrongs = generateWrongCategories(3, 5);
     expect(wrongs).toHaveLength(5);
+  });
+
+  it('only offers selected word categories as distractors', () => {
+    expect(generateWrongCategories(1, 3, [1, 2, 31]).map((category) => category.id)).toEqual([2]);
+    expect(generateWrongCategories(1, 3, [1])).toEqual([]);
+  });
+});
+
+describe('spelling dictation and verb exercises', () => {
+  it('uses the selected dictation category and provides context for each word', () => {
+    for (const [id, entries] of Object.entries(SPELLING_DICTATION)) {
+      const problem = generateSpellingDictationProblem({ spellingCategories: [Number(id)] });
+      expect(problem.categoryId).toBe(Number(id));
+      for (const entry of entries) {
+        const sentence = entry.sentence.toLocaleLowerCase('nl');
+        const word = entry.word.toLocaleLowerCase('nl');
+        expect(sentence).toContain(word);
+        expect(sentence.indexOf(word)).toBe(sentence.lastIndexOf(word));
+        const words = Number(id) === 5
+          ? ['5a', '5b', '5c', '5d'].flatMap((key) => SPELLING_WORDS[key])
+          : [9, 10, 29].includes(Number(id))
+            ? SPELLING_WORDS[id].map((item) => item.answer)
+            : SPELLING_WORDS[id];
+        expect(words).toContain(entry.word);
+      }
+    }
+    expect(generateSpellingDictationProblem({ spellingCategories: [31] })).toBeNull();
+  });
+
+  it('offers varied dictation and spelling choices for every word topic', () => {
+    for (const category of SPELLING_CATEGORIES.filter((item) => !item.gameType)) {
+      const entries = SPELLING_DICTATION[category.id];
+      expect(entries, category.name).toBeDefined();
+      expect(new Set(entries.map((entry) => entry.word)).size, category.name).toBeGreaterThanOrEqual(8);
+      expect(entries.filter((entry) => SPELLING_WRONG_SPELLINGS[entry.word]).length, category.name)
+        .toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it('covers distinct spelling variants in the appropriate exercises', () => {
+    const words = (id) => SPELLING_DICTATION[id].map((entry) => entry.word);
+    const choiceWords = (id) => words(id).filter((word) => SPELLING_WRONG_SPELLINGS[word]);
+    expect(words(5)).toEqual(expect.arrayContaining(['beer', 'spoor', 'deur', 'geel']));
+    expect(words(6)).toEqual(expect.arrayContaining(['haai', 'kooi', 'groei']));
+    expect(words(7)).toEqual(expect.arrayContaining(['leeuw', 'nieuw', 'duw']));
+    expect(choiceWords(7)).toEqual(expect.arrayContaining(['leeuw', 'nieuw', 'duw']));
+    expect(words(9)).toEqual(expect.arrayContaining(['huisje', 'bloempje', 'mannetje', 'koninkje', 'treintje']));
+    expect(words(10)).toEqual(expect.arrayContaining(['katten', 'bomen', 'tafels', 'jongens', 'kinderen']));
+    expect(choiceWords(22)).toEqual(expect.arrayContaining(['pech', 'vlag']));
+    expect(words(24)).toEqual(expect.arrayContaining(['citroen', 'cactus']));
+    expect(words(26)).toEqual(expect.arrayContaining(['aardig', 'vriendelijk']));
+    expect(choiceWords(28)).toEqual(expect.arrayContaining(['veiligheid', 'kwaliteit']));
+    expect(choiceWords(29)).toEqual(expect.arrayContaining(['brieven', 'huizen']));
+    expect(words(30)).toEqual(expect.arrayContaining(["auto's", "'s ochtends", "'s morgens", "papa's fiets"]));
+    expect(choiceWords(30)).toContain("'s ochtends");
+  });
+
+  it('creates contextual spelling choices with one correct option', () => {
+    for (const [id, entries] of Object.entries(SPELLING_DICTATION)) {
+      for (const entry of entries) {
+        const wrongs = SPELLING_WRONG_SPELLINGS[entry.word];
+        if (!wrongs) continue;
+        expect(wrongs).toHaveLength(2);
+        expect(new Set([entry.word, ...wrongs]).size).toBe(3);
+      }
+      if (!entries.some((entry) => SPELLING_WRONG_SPELLINGS[entry.word])) continue;
+      const problem = generateSpellingChoiceProblem({ spellingCategories: [Number(id)] });
+      expect(problem.categoryId).toBe(Number(id));
+      expect(problem.options).toHaveLength(3);
+      expect(problem.options).toContain(problem.word);
+      expect(problem.prompt).toContain('____');
+      expect(problem.prompt).not.toContain(problem.word);
+    }
+    expect(generateSpellingChoiceProblem({ spellingCategories: [31] })).toBeNull();
+  });
+
+  it('provides a unique answer and sentence-based distractors for both verb exercises', () => {
+    expect(new Set(SPELLING_VERBS.map((item) => item.infinitive)).size).toBe(SPELLING_VERBS.length);
+    for (const item of SPELLING_VERBS) {
+      expect(item.sentence).toContain(item.verb);
+      for (const distractor of item.distractors) expect(item.sentence).toContain(distractor);
+    }
+    for (const type of ['infinitive', 'finite']) {
+      const problem = generateSpellingVerbProblem(type);
+      expect(problem.options).toHaveLength(4);
+      expect(new Set(problem.options).size).toBe(4);
+      expect(problem.options).toContain(problem.answer);
+    }
   });
 });
 
@@ -311,6 +441,23 @@ describe('generateWrongTransforms', () => {
 });
 
 describe('plural exercises', () => {
+  it('reserves apostrophe spellings for the apostrophe topic', () => {
+    expect(getCategoryById(10).example).not.toMatch(/['’]/);
+    expect(getCategoryById(30).example).toContain("'s ochtends");
+    for (const item of SPELLING_WORDS[10]) {
+      expect(item.word).not.toMatch(/['’]/);
+      expect(item.answer).not.toMatch(/['’]/);
+      for (let i = 0; i < 10; i++) {
+        expect(generateWrongTransforms({ ...item, mainCategoryId: 10 }).every((word) => !/['’]/.test(word))).toBe(true);
+      }
+    }
+    for (const { word } of SPELLING_DICTATION[10]) {
+      expect(word).not.toMatch(/['’]/);
+      expect((SPELLING_WRONG_SPELLINGS[word] || []).every((choice) => !/['’]/.test(choice))).toBe(true);
+    }
+    expect(SPELLING_WORDS[30]).toEqual(expect.arrayContaining(["auto's", "'s ochtends"]));
+  });
+
   it('uses the correct plural of boom and avoids ambiguous examples without context', () => {
     expect(SPELLING_WORDS[10]).toContainEqual({
       word: 'boom', answer: 'bomen', suffix: '-en',
@@ -770,11 +917,12 @@ describe('Data integrity', () => {
     });
   });
 
-  it('SPELLING_CATEGORIES should have 13 categories', () => {
-    expect(SPELLING_CATEGORIES).toHaveLength(13);
-    expect(SPELLING_CATEGORIES.map((c) => c.id)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 10,
-    ]);
+  it('groups each spelling category once and preserves existing category ids', () => {
+    const categoryIds = SPELLING_CATEGORIES.map((category) => category.id);
+    const groupedIds = SPELLING_GROUPS.flatMap((group) => group.categories);
+    expect(new Set(groupedIds).size).toBe(groupedIds.length);
+    expect(groupedIds.toSorted((a, b) => a - b)).toEqual(categoryIds.toSorted((a, b) => a - b));
+    for (let id = 1; id <= 13; id++) expect(categoryIds).toContain(id);
   });
 
   it('category 5 should have subcategories', () => {

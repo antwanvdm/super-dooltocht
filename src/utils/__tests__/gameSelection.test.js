@@ -18,8 +18,21 @@ import {
   pickRandomGameType,
   GAME_NAMES,
 } from '../gameSelection';
+import { SPELLING_CATEGORIES } from '../languageData';
 
 describe('getAvailableGameTypes', () => {
+  it('offers an applicable spelling game for every individual topic', () => {
+    for (const category of SPELLING_CATEGORIES) {
+      const games = getAvailableGameTypes({
+        enabledOperations: { spelling: true },
+        spellingCategories: [category.id],
+      });
+      expect(games.length, category.name).toBeGreaterThan(0);
+      expect(games.every((game) => game.startsWith('spelling')), category.name).toBe(true);
+      if (category.gameType) expect(games).toEqual([category.gameType]);
+    }
+  });
+
   // ============================================
   // STANDARD MATH OPERATIONS
   // ============================================
@@ -214,15 +227,16 @@ describe('getAvailableGameTypes', () => {
   // ============================================
 
   describe('Spelling games', () => {
-    it('should include spellingCategoryMatch and spellingTypeWord when spelling is enabled', () => {
+    it('skips category games when only one spelling category is selected', () => {
       const settings = {
         enabledOperations: { spelling: true },
         spellingCategories: [1],
       };
       const types = getAvailableGameTypes(settings);
 
-      expect(types).toContain('spellingCategoryMatch');
+      expect(types).not.toContain('spellingCategoryMatch');
       expect(types).toContain('spellingTypeWord');
+      expect(types).toContain('spellingChooseWord');
     });
 
     it('should include spellingConnect only when 2+ categories selected', () => {
@@ -239,6 +253,7 @@ describe('getAvailableGameTypes', () => {
       };
       const types2 = getAvailableGameTypes(settings2);
       expect(types2).toContain('spellingConnect');
+      expect(types2).toContain('spellingCategoryMatch');
     });
 
     it('should include spellingConnect with 3+ categories', () => {
@@ -250,7 +265,7 @@ describe('getAvailableGameTypes', () => {
       expect(types).toContain('spellingConnect');
     });
 
-    it('should include spellingTransform only when cat 9 or 10 is active', () => {
+    it('offers transformations and writing games for their selected topics', () => {
       const settingsWithout = {
         enabledOperations: { spelling: true },
         spellingCategories: [1, 2, 3],
@@ -274,6 +289,29 @@ describe('getAvailableGameTypes', () => {
       expect(getAvailableGameTypes(settingsWith9)).toContain(
         'spellingTransform',
       );
+      expect(getAvailableGameTypes({ enabledOperations: { spelling: true }, spellingCategories: [29] }))
+        .toEqual(['spellingTypeWord', 'spellingChooseWord', 'spellingTransform']);
+    });
+
+    it('runs the selected verb exercise without unrelated spelling games', () => {
+      expect(getAvailableGameTypes({ enabledOperations: { spelling: true }, spellingCategories: [31] }))
+        .toEqual(['spellingInfinitive']);
+      expect(getAvailableGameTypes({ enabledOperations: { spelling: true }, spellingCategories: [32] }))
+        .toEqual(['spellingFiniteVerb']);
+      expect(getAvailableGameTypes({ enabledOperations: { spelling: true }, spellingCategories: [33] }))
+        .toEqual(['spellingPunctuation']);
+    });
+
+    it('avoids category games when the selected topics overlap', () => {
+      const types = getAvailableGameTypes({
+        enabledOperations: { spelling: true },
+        spellingCategories: [10, 19],
+      });
+      expect(types).not.toContain('spellingCategoryMatch');
+      expect(types).not.toContain('spellingConnect');
+      expect(types).toContain('spellingTypeWord');
+      expect(types).toContain('spellingChooseWord');
+      expect(types).toContain('spellingTransform');
     });
   });
 

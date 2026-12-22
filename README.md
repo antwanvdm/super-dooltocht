@@ -3,9 +3,9 @@
 An educational math, clock, language and general knowledge game for elementary school children, built with React and Tailwind CSS.
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
-![React Router](https://img.shields.io/badge/React%20Router-7-CA4245?logo=reactrouter&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-4-6E9F18?logo=vitest&logoColor=white)
+![React Router](https://img.shields.io/badge/React%20Router-8-CA4245?logo=reactrouter&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-38B2AC?logo=tailwindcss&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
@@ -42,6 +42,10 @@ This game aims to be:
   - Reverses multiplication: product ÷ table = answer
   - Always produces whole-number answers (1-10)
   - Same difficulty levels as Keersommen
+- **Context problems (Contextsommen)** – Optional story-based form for addition, subtraction, multiplication and division:
+  - Uses the selected operation, range and difficulty settings
+  - Short everyday stories with familiar quantities and locations
+  - Challenge types: multiple choice or fill in the answer
 - **Place Value (Getallen begrijpen)** – Understanding tens, hundreds, thousands
 - **Number Sequences (Getallenrij & patronen)** – Find the missing number in a sequence:
   - Easy: small linear steps (+2, +3, +4, +5, +10)
@@ -121,9 +125,12 @@ This game aims to be:
 
 ### Language (Taal)
 
-- **Spelling** – Practice Dutch spelling rules across 13 word categories:
-  - Hakwoord, zingwoord, luchtwoord, plankwoord, eer/oor/eur/eel, aai/ooi/oei, eeuw/ieuw, langermaakwoord, verkleinwoord, meervoud, lange klank, samenstelling, hoofdletters
-  - Challenge types: pick the category, connect words to rules, type the word, meervoud & verkleinwoord transforms
+- **Spelling** – Choose individual topics within six groups: listening to sounds, short and long vowels, remembered spellings, word parts, changing words, and combining words or using capitals.
+  - Challenge types: identify or connect selected categories, choose a spelling in context, write a word from a spoken sentence with an optional visual alternative, transform plurals or diminutives, identify infinitives or finite verbs, and optionally practice punctuation.
+  - Category matching and connecting use non-overlapping selected topics; if no compatible pair is selected, other applicable spelling exercises remain available.
+  - Every word topic has contextual dictation and spelling-choice examples, including plurals and diminutives; verb and punctuation topics use their own exercises.
+  - Apostrophe plurals and expressions such as *'s ochtends* are practiced under the apostrophe topic rather than the plural topic.
+  - Existing spelling selections remain unchanged; newly added topics can be enabled individually.
 - **Rijmen (Rhyming)** – Practice recognizing rhyming words:
   - Challenge types: match rhyming pairs, rijm memory
 - **Woordsoorten (Parts of Speech)** – Learn to recognize zelfstandig naamwoord, werkwoord, bijvoeglijk naamwoord:
@@ -257,14 +264,14 @@ npm run preview
 | Technology   | Version | Purpose                       |
 | ------------ | ------- | ----------------------------- |
 | React        | 19      | UI Framework                  |
-| Vite         | 7       | Build tool & dev server       |
+| Vite         | 8       | Build tool & dev server       |
 | Tailwind CSS | 4       | Styling                       |
-| React Router | 7       | Navigation                    |
+| React Router | 8       | Navigation                    |
 | Express      | 5       | Backend API server            |
 | Mongoose     | 9       | MongoDB ODM                   |
 | Howler.js    | 2       | Audio playback (music & SFX)  |
 | chess.js     | 1       | Chess move validation & rules |
-| Vitest       | 4       | Unit testing                  |
+| Vitest       | 5       | Unit testing                  |
 | Playwright   | 1.58    | E2E testing                   |
 
 ## 📁 Project Structure
@@ -289,6 +296,7 @@ src/
 │   │   ├── MultipleChoice.jsx    # Multiple choice questions
 │   │   ├── MemoryGame.jsx        # Math memory matching
 │   │   ├── DartsGame.jsx         # Darts-style addition
+│   │   ├── StoryProblem*.jsx     # Context problems with selectable operations
 │   │   ├── AnalogClock.jsx       # Reusable SVG analog clock
 │   │   ├── MoneyDisplay.jsx      # Reusable coin/bill display
 │   │   ├── SpellingReferenceCard.jsx # Reusable spelling rule card
@@ -323,6 +331,7 @@ src/
 │   └── useSpeech.js         # SpeechSynthesis TTS hook
 ├── utils/
 │   ├── difficultyAdapter.js     # Math problem generation
+│   ├── storyProblemGenerator.js # Context problem generation
 │   ├── languageAdapter.js       # Language problem generation
 │   ├── localStorage.js          # Game state persistence (safeGet/safeSet/safeRemove)
 │   ├── mazeGenerator.js         # Procedural maze generation

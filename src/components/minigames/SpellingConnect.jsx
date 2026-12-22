@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { generateProblemsFromDifferentCategories, getMainCategoryId } from '../../utils/languageAdapter';
+import { generateProblemsFromDifferentCategories, getMainCategoryId, getCompatibleSpellingCategoryGroup } from '../../utils/languageAdapter';
 import { SPELLING_CATEGORIES } from '../../utils/languageData';
 import SpellingReferenceCard from './SpellingReferenceCard';
 import SpeakButton from './SpeakButton';
@@ -20,10 +20,11 @@ function SpellingConnect({ mathSettings, onSuccess, onFailure, theme }) {
   const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
-    const activeCount = (mathSettings?.spellingCategories || [1, 2, 3, 4, 5, 6, 7, 8]).length;
-    const wordCount = Math.min(activeCount, 4);
+    const activeCategories = getCompatibleSpellingCategoryGroup(mathSettings);
+    if (activeCategories.length < 2) return;
+    const wordCount = activeCategories.length;
 
-    const problems = generateProblemsFromDifferentCategories(mathSettings, wordCount);
+    const problems = generateProblemsFromDifferentCategories({ ...mathSettings, spellingCategories: activeCategories }, wordCount);
 
     // Bouw categorieën op basis van de gekozen woorden (altijd exact 1 per woord)
     const cats = problems.map(p => {
@@ -72,7 +73,9 @@ function SpellingConnect({ mathSettings, onSuccess, onFailure, theme }) {
     }
   };
 
-  if (words.length === 0) return null;
+  if (words.length === 0) {
+    return <p className="text-sm text-gray-700">Kies minstens twee spellingonderwerpen die niet overlappen voor dit spel.</p>;
+  }
 
   return (
     <div>
@@ -99,7 +102,7 @@ function SpellingConnect({ mathSettings, onSuccess, onFailure, theme }) {
 
             let btnClass = 'bg-white border-2 border-gray-200 text-gray-800 hover:border-blue-400';
             if (isConnected) btnClass = 'bg-green-100 border-2 border-green-400 text-green-800';
-            else if (isWrong) btnClass = 'bg-red-100 border-2 border-red-400 text-red-800';
+            else if (isWrong) btnClass = 'bg-orange-100 border-2 border-orange-400 text-orange-800';
             else if (isSelected) btnClass = 'bg-blue-100 border-2 border-blue-500 text-blue-800 ring-2 ring-blue-300';
 
             // Voor verkleinwoord/meervoud: toon de getransformeerde vorm zodat het ondubbelzinnig is
@@ -133,7 +136,7 @@ function SpellingConnect({ mathSettings, onSuccess, onFailure, theme }) {
 
             let btnClass = 'bg-white border-2 border-gray-200 text-gray-700 hover:border-purple-400';
             if (allConnected) btnClass = 'bg-green-100 border-2 border-green-400 text-green-800';
-            else if (isWrong) btnClass = 'bg-red-100 border-2 border-red-400 text-red-800';
+            else if (isWrong) btnClass = 'bg-orange-100 border-2 border-orange-400 text-orange-800';
             else if (selectedWord !== null) btnClass = 'bg-purple-50 border-2 border-purple-300 text-purple-800 hover:bg-purple-100 cursor-pointer';
 
             return (
@@ -164,6 +167,7 @@ function SpellingConnect({ mathSettings, onSuccess, onFailure, theme }) {
         <SpellingReferenceCard
           onClose={() => setShowReference(false)}
           theme={theme}
+          selectedCategories={mathSettings?.spellingCategories}
         />
       )}
     </div>

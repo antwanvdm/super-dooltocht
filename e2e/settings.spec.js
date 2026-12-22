@@ -281,12 +281,43 @@ test.describe('Home – Settings flow', () => {
     await page.locator('label').filter({ hasText: 'Spelling' }).first().click();
 
     await expect(page.getByText('Spellingcategorieën:')).toBeVisible();
+    const groups = page.getByText('Spellingcategorieën:').locator('..').locator('details');
+    await expect(groups).toHaveCount(6);
+    await expect(groups.locator('summary')).toHaveCount(6);
+    await expect(page.getByText('Spellingcategorieën:').locator('..').locator('details[open]')).toHaveCount(0);
+    await page.locator('summary').filter({ hasText: 'Luisteren naar klanken' }).click();
     await expect(
       page.locator('label').filter({ hasText: 'Hakwoord' }),
     ).toBeVisible();
     await expect(
       page.locator('label').filter({ hasText: 'Zingwoord' }),
     ).toBeVisible();
+  });
+
+  test('keeps existing spelling choices while enabling a new grouped topic', async ({ page }) => {
+    await categoryTab(page, 'Taal').click();
+    await page.locator('label').filter({ hasText: 'Spelling' }).first().click();
+
+    await page.locator('summary').filter({ hasText: 'Letters onthouden' }).click();
+    await page.locator('summary').filter({ hasText: 'Luisteren naar klanken' }).click();
+    const newTopic = page.locator('label').filter({ hasText: 'Ei of ij' });
+    const existingTopic = page.locator('label').filter({ hasText: 'Hakwoord' });
+    await expect(newTopic.locator('input')).not.toBeChecked();
+    await expect(existingTopic.locator('input')).toBeChecked();
+    await newTopic.click();
+    await existingTopic.click();
+
+    await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('super-dooltocht-user-settings')).spellingCategories))
+      .toContain(20);
+    await page.reload();
+    for (const emoji of ['🐶', '🍎', '⚽', '🌞']) {
+      await page.getByRole('button', { name: emoji, exact: true }).click();
+    }
+    await page.getByRole('button', { name: 'Dit is mijn code! ✓' }).click();
+    await expect(page.getByText('Spellingcategorieën:')).toBeVisible();
+    await page.locator('summary').filter({ hasText: 'Letters onthouden' }).click();
+    await expect(page.locator('label').filter({ hasText: 'Ei of ij' }).locator('input')).toBeChecked();
+    await expect(page.locator('label').filter({ hasText: 'Hakwoord' }).locator('input')).not.toBeChecked();
   });
 
   test('Woordenschat shows theme vocabulary toggle', async ({ page }) => {

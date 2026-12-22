@@ -16,7 +16,7 @@ const shuffle = (arr) => {
  * Toont een basiswoord, 4 antwoordopties (1 correct + 3 foute varianten).
  * Alleen beschikbaar als categorie 9 (verkleinwoord) of 10 (meervoud) actief is.
  */
-function SpellingTransform({ mathSettings, onSuccess, onFailure, theme }) {
+function SpellingTransform({ mathSettings, onSuccess, onFailure }) {
   const [problem, setProblem] = useState(null);
   const [options, setOptions] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -26,10 +26,11 @@ function SpellingTransform({ mathSettings, onSuccess, onFailure, theme }) {
     // Forceer alleen cat 9/10 woorden
     const transformCats = (mathSettings?.spellingCategories || [])
       .map(Number)
-      .filter(c => c === 9 || c === 10);
+      .filter(c => c === 9 || c === 10 || c === 29);
+    if (transformCats.length === 0) return;
     const settings = {
       ...mathSettings,
-      spellingCategories: transformCats.length > 0 ? transformCats : [10],
+      spellingCategories: transformCats,
     };
 
     const p = generateSpellingProblem(settings);
@@ -51,11 +52,17 @@ function SpellingTransform({ mathSettings, onSuccess, onFailure, theme }) {
     if (option.correct) {
       setTimeout(() => onSuccess(), 1200);
     } else {
-      setTimeout(() => onFailure(), 1800);
+      onFailure();
+      setTimeout(() => {
+        setSelected(null);
+        setShowFeedback(false);
+      }, 1800);
     }
   };
 
-  if (!problem) return null;
+  if (!problem) {
+    return <p className="text-sm text-gray-700">Kies een onderwerp over meervoud of verkleinwoorden voor dit spel.</p>;
+  }
 
   const questionText = problem.subtype === 'verkleinwoord'
     ? 'Wat is het verkleinwoord van dit woord?'
@@ -76,10 +83,10 @@ function SpellingTransform({ mathSettings, onSuccess, onFailure, theme }) {
           const isSelected = selected === index;
           const isCorrect = option.correct;
           let bg = 'bg-white hover:bg-gray-50 border-2 border-gray-200';
-          if (showFeedback && isCorrect) {
+          if (showFeedback && isSelected && isCorrect) {
             bg = 'bg-green-100 border-2 border-green-500 ring-2 ring-green-300';
           } else if (showFeedback && isSelected && !isCorrect) {
-            bg = 'bg-red-100 border-2 border-red-400';
+            bg = 'bg-orange-100 border-2 border-orange-400';
           } else if (isSelected) {
             bg = 'border-2 border-indigo-400 bg-indigo-50';
           }
@@ -94,7 +101,7 @@ function SpellingTransform({ mathSettings, onSuccess, onFailure, theme }) {
               }`}
             >
               {option.label}
-              {showFeedback && isCorrect && ' ✓'}
+              {showFeedback && isSelected && isCorrect && ' ✓'}
               {showFeedback && isSelected && !isCorrect && ' ✗'}
             </button>
           );
@@ -107,8 +114,8 @@ function SpellingTransform({ mathSettings, onSuccess, onFailure, theme }) {
         </p>
       )}
       {showFeedback && selected !== null && !options[selected]?.correct && (
-        <p className="text-red-500 font-medium text-sm sm:text-base">
-          Helaas! Het juiste antwoord was &quot;{problem.answer}&quot;
+        <p className="text-orange-700 font-medium text-sm sm:text-base">
+          💪 Bijna! Probeer nog eens!
         </p>
       )}
     </div>

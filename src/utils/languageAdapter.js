@@ -14,6 +14,9 @@
 import {
   SPELLING_CATEGORIES,
   SPELLING_WORDS,
+  SPELLING_DICTATION,
+  SPELLING_WRONG_SPELLINGS,
+  SPELLING_VERBS,
   GENERAL_VOCABULARY,
   READING_TEXTS,
   ENGLISH_VOCABULARY,
@@ -76,15 +79,110 @@ export const getCategoryById = (catId) => {
   return cat;
 };
 
+export const getSpellingWordCategoryIds = (settings) => {
+  const active = settings?.spellingCategories ?? [1, 2, 3, 4, 5, 6, 7, 8];
+  return [...new Set(active.map(Number))].filter((id) =>
+    SPELLING_CATEGORIES.some((category) => category.id === id && !category.gameType),
+  );
+};
+
+const spellingCategoryWords = new Map(
+  SPELLING_CATEGORIES.filter((category) => !category.gameType).map((category) => {
+    const ids = category.id === 5 ? ['5a', '5b', '5c', '5d'] : [category.id];
+    const words = ids.flatMap((id) => SPELLING_WORDS[id] ?? [])
+      .map((item) => (typeof item === 'string' ? item : item.answer).toLocaleLowerCase('nl'));
+    return [category.id, new Set(words)];
+  }),
+);
+
+// These topics can overlap even when the shared form is absent from one word list.
+const overlappingSpellingTopics = [
+  [3, 22], [5, 8], [8, 11], [9, 11], [9, 18], [9, 19], [9, 25],
+  [10, 18], [10, 19], [10, 25], [10, 29],
+  [18, 19], [18, 29], [19, 20], [19, 29],
+];
+
+export const spellingCategoriesAreCompatible = (first, second) => {
+  if (first === second) return false;
+  if (overlappingSpellingTopics.some(([a, b]) =>
+    (first === a && second === b) || (first === b && second === a))) return false;
+  const firstWords = spellingCategoryWords.get(first);
+  const secondWords = spellingCategoryWords.get(second);
+  if (!firstWords || !secondWords) return false;
+  return ![...firstWords].some((word) => secondWords.has(word));
+};
+
+export const hasCompatibleSpellingCategories = (settings) => {
+  const categories = getSpellingWordCategoryIds(settings);
+  return categories.some((id, index) =>
+    categories.slice(index + 1).some((other) => spellingCategoriesAreCompatible(id, other)));
+};
+
+export const getCompatibleSpellingCategoryGroup = (settings, count = 4) => {
+  const categories = shuffle(getSpellingWordCategoryIds(settings));
+  for (const first of categories) {
+    const group = [first];
+    for (const candidate of categories) {
+      if (group.length >= count) break;
+      if (group.every((id) => spellingCategoriesAreCompatible(id, candidate))) group.push(candidate);
+    }
+    if (group.length >= 2) return group;
+  }
+  return [];
+};
+
+export const getSpellingDictationCategoryIds = (settings) =>
+  getSpellingWordCategoryIds(settings).filter((id) => SPELLING_DICTATION[id]);
+
+export const getSpellingChoiceCategoryIds = (settings) =>
+  getSpellingDictationCategoryIds(settings).filter((id) =>
+    SPELLING_DICTATION[id].some((entry) => SPELLING_WRONG_SPELLINGS[entry.word]),
+  );
+
+export const generateSpellingDictationProblem = (settings) => {
+  const categories = getSpellingDictationCategoryIds(settings);
+  if (categories.length === 0) return null;
+  const categoryId = categories[randBetween(0, categories.length - 1)];
+  const entries = SPELLING_DICTATION[categoryId];
+  return { ...entries[randBetween(0, entries.length - 1)], categoryId };
+};
+
+export const generateSpellingChoiceProblem = (settings) => {
+  const categories = getSpellingChoiceCategoryIds(settings);
+  if (categories.length === 0) return null;
+  const categoryId = categories[randBetween(0, categories.length - 1)];
+  const entries = SPELLING_DICTATION[categoryId].filter((entry) => SPELLING_WRONG_SPELLINGS[entry.word]);
+  const entry = entries[randBetween(0, entries.length - 1)];
+  const position = entry.sentence.toLocaleLowerCase('nl').indexOf(entry.word.toLocaleLowerCase('nl'));
+  if (position < 0) throw new Error(`Missing word in spelling sentence: ${entry.word}`);
+  return {
+    ...entry,
+    categoryId,
+    prompt: `${entry.sentence.slice(0, position)}____${entry.sentence.slice(position + entry.word.length)}`,
+    options: shuffle([entry.word, ...SPELLING_WRONG_SPELLINGS[entry.word]]),
+  };
+};
+
+export const generateSpellingVerbProblem = (type) => {
+  const item = SPELLING_VERBS[randBetween(0, SPELLING_VERBS.length - 1)];
+  if (type === 'infinitive') {
+    const wrongs = shuffle(SPELLING_VERBS.filter((entry) => entry.infinitive !== item.infinitive))
+      .slice(0, 3).map((entry) => entry.infinitive);
+    return { ...item, answer: item.infinitive, options: shuffle([item.infinitive, ...wrongs]) };
+  }
+  if (type === 'finite') {
+    return { ...item, answer: item.verb, options: shuffle([item.verb, ...item.distractors]) };
+  }
+  throw new Error(`Unknown spelling verb exercise: ${type}`);
+};
+
 /**
  * Genereer een spelling-opgave.
  * Kiest een random woord uit de actieve categorieën.
  * Returns: { type: 'spelling', word, categoryId, categoryName, rule, allCategories }
  */
 export const generateSpellingProblem = (settings) => {
-  const activeCategories = settings?.spellingCategories || [
-    1, 2, 3, 4, 5, 6, 7, 8,
-  ];
+  const activeCategories = getSpellingWordCategoryIds(settings);
 
   // Bouw pool van alle woorden uit actieve categorieën
   const wordPool = [];
@@ -96,7 +194,7 @@ export const generateSpellingProblem = (settings) => {
         const words = SPELLING_WORDS[subId] || [];
         words.forEach((w) => wordPool.push({ word: w, categoryId: subId }));
       }
-    } else if (mainId === 9 || mainId === 10) {
+    } else if (mainId === 9 || mainId === 10 || mainId === 29) {
       // Verkleinwoord / meervoud — object-arrays met { word, answer, suffix }
       const items = SPELLING_WORDS[mainId] || [];
       items.forEach((item) => {
@@ -135,7 +233,7 @@ export const generateSpellingProblem = (settings) => {
   const mainId = getMainCategoryId(chosen.categoryId);
 
   // Cat 9 (verkleinwoord) en 10 (meervoud) zijn transform-opgaven
-  if ((mainId === 9 || mainId === 10) && chosen.answer) {
+  if ((mainId === 9 || mainId === 10 || mainId === 29) && chosen.answer) {
     return {
       type: 'spelling',
       subtype: mainId === 9 ? 'verkleinwoord' : 'meervoud',
@@ -192,9 +290,7 @@ export const generateProblemsFromDifferentCategories = (
   settings,
   count = 4,
 ) => {
-  const activeCategories = settings?.spellingCategories || [
-    1, 2, 3, 4, 5, 6, 7, 8,
-  ];
+  const activeCategories = getSpellingWordCategoryIds(settings);
 
   // Neem maximaal `count` random categorieën
   const shuffledCats = shuffle([...activeCategories]);
@@ -215,9 +311,11 @@ export const generateProblemsFromDifferentCategories = (
  * Genereer foute categorieën voor een multiple choice spelling-opgave.
  * Geeft categorieën terug die NIET de juiste categorie zijn.
  */
-export const generateWrongCategories = (correctCategoryId, count = 3) => {
+export const generateWrongCategories = (correctCategoryId, count = 3, activeCategories) => {
   const mainId = getMainCategoryId(correctCategoryId);
-  const allMainIds = SPELLING_CATEGORIES.map((c) => c.id);
+  const allMainIds = activeCategories
+    ? getSpellingWordCategoryIds({ spellingCategories: activeCategories })
+    : SPELLING_CATEGORIES.filter((category) => !category.gameType).map((category) => category.id);
   const wrongIds = allMainIds.filter((id) => id !== mainId);
   const shuffled = shuffle(wrongIds);
   return shuffled.slice(0, count).map((id) => {
@@ -264,9 +362,6 @@ export const generateWrongTransforms = (problem, count = 3) => {
     const lastChar = word[word.length - 1];
     const doubled = word + lastChar + 'en';
     if (doubled !== answer) wrongForms.push(doubled);
-    // Apostrophe variant
-    if (!answer.includes("'")) wrongForms.push(word + "'s");
-
     for (const w of shuffle(wrongForms)) {
       if (w !== answer) wrongs.add(w);
     }

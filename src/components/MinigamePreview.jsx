@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { getTheme } from '../utils/themes';
 import { lazyRetry } from '../utils/lazyRetry';
 import { fetchChessPuzzles } from '../utils/chessApi';
+import { SPELLING_CATEGORIES } from '../utils/languageData';
 import {
   GAME_NAMES,
   STANDARD_GAMES,
@@ -48,7 +49,11 @@ const GAME_COMPONENTS = {
   'spellingCategoryMatch': lazy(() => lazyRetry(() => import('./minigames/SpellingCategoryMatch'))),
   'spellingConnect': lazy(() => lazyRetry(() => import('./minigames/SpellingConnect'))),
   'spellingTypeWord': lazy(() => lazyRetry(() => import('./minigames/SpellingTypeWord'))),
+  'spellingChooseWord': lazy(() => lazyRetry(() => import('./minigames/SpellingChooseWord'))),
   'spellingTransform': lazy(() => lazyRetry(() => import('./minigames/SpellingTransform'))),
+  'spellingInfinitive': lazy(() => lazyRetry(() => import('./minigames/SpellingInfinitive'))),
+  'spellingFiniteVerb': lazy(() => lazyRetry(() => import('./minigames/SpellingFiniteVerb'))),
+  'spellingPunctuation': lazy(() => lazyRetry(() => import('./minigames/SpellingPunctuation'))),
   'vocabularyMatch': lazy(() => lazyRetry(() => import('./minigames/VocabularyMatch'))),
   'vocabularyMemory': lazy(() => lazyRetry(() => import('./minigames/VocabularyMemory'))),
   'vocabularyFillIn': lazy(() => lazyRetry(() => import('./minigames/VocabularyFillIn'))),
@@ -215,13 +220,9 @@ const CATEGORIES = [
     color: 'from-purple-500 to-violet-600',
     games: [...SPELLING_GAMES, 'spellingTransform'],
     settings: [
-      { key: 'spellingCategories', label: 'Categorieën', type: 'multiSelect', options: [
-        { value: 1, label: '✂️ Hak' }, { value: 2, label: '🎵 Zing' },
-        { value: 3, label: '💨 Lucht' }, { value: 4, label: '🪵 Plank' },
-        { value: 5, label: '🔤 Eer-oor' }, { value: 6, label: '🌈 Aai-ooi' },
-        { value: 7, label: '✨ Eeuw' }, { value: 8, label: '📏 Langer' },
-        { value: 9, label: '🐣 Verkleinwoord' }, { value: 10, label: '👥 Meervoud' },
-      ]},
+      { key: 'spellingCategories', label: 'Categorieën', type: 'multiSelect', options:
+        SPELLING_CATEGORIES.map((category) => ({ value: category.id, label: `${category.icon} ${category.name}` })),
+      },
     ],
   },
   {
@@ -375,7 +376,7 @@ const PREVIEW_SETTINGS = {
   clockLevel: 'halfHours',
   clock24h: true,
   clockWords: true,
-  spellingCategories: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  spellingCategories: SPELLING_CATEGORIES.map((category) => category.id),
   includeThemeVocabulary: false,
   readingLevel: 'short',
   includeThemeReading: false,

@@ -1,5 +1,7 @@
 // Game type selection logic - extracted from ChallengeModal.jsx
 // Determines which minigame types are available based on mathSettings.
+import { getSpellingChoiceCategoryIds, getSpellingDictationCategoryIds, getSpellingWordCategoryIds, hasCompatibleSpellingCategories } from './languageAdapter';
+import { SPELLING_CATEGORIES } from './languageData';
 
 // Standaard minigames voor reguliere sommen (add/sub/mul)
 export const STANDARD_GAMES = ['multiple-choice', 'memory', 'puzzle', 'darts'];
@@ -21,6 +23,10 @@ export const SPELLING_GAMES = [
   'spellingCategoryMatch',
   'spellingConnect',
   'spellingTypeWord',
+  'spellingChooseWord',
+  'spellingInfinitive',
+  'spellingFiniteVerb',
+  'spellingPunctuation',
 ];
 
 // Vocabulary minigames
@@ -159,8 +165,12 @@ export const GAME_NAMES = {
   clockWords: 'Schrijf de tijd',
   spellingCategoryMatch: 'Spellingcategorie',
   spellingConnect: 'Verbind de categorie',
-  spellingTypeWord: 'Typ het woord',
+  spellingTypeWord: 'Luister en schrijf',
+  spellingChooseWord: 'Kies de schrijfwijze',
   spellingTransform: 'Meervoud & verkleinwoord',
+  spellingInfinitive: 'Het hele werkwoord',
+  spellingFiniteVerb: 'Zoek de persoonsvorm',
+  spellingPunctuation: 'Punt of uitroepteken',
   vocabularyMatch: 'Woordenschat',
   vocabularyMemory: 'Woorden Memory',
   vocabularyFillIn: 'Vul het woord in',
@@ -287,16 +297,23 @@ export const getAvailableGameTypes = (mathSettings) => {
     }
   }
   if (hasSpelling) {
-    availableTypes.push('spellingCategoryMatch', 'spellingTypeWord');
-    // SpellingConnect alleen als er 2+ categorieën geselecteerd zijn
-    const spellingCatCount = (mathSettings?.spellingCategories || []).length;
-    if (spellingCatCount >= 2) {
-      availableTypes.push('spellingConnect');
+    const wordCategories = getSpellingWordCategoryIds(mathSettings);
+    if (hasCompatibleSpellingCategories(mathSettings)) {
+      availableTypes.push('spellingCategoryMatch', 'spellingConnect');
     }
-    // SpellingTransform alleen als cat 9 of 10 actief is
-    const spellingCats = (mathSettings?.spellingCategories || []).map(Number);
-    if (spellingCats.includes(9) || spellingCats.includes(10)) {
+    if (getSpellingDictationCategoryIds(mathSettings).length > 0) {
+      availableTypes.push('spellingTypeWord');
+    }
+    if (getSpellingChoiceCategoryIds(mathSettings).length > 0) {
+      availableTypes.push('spellingChooseWord');
+    }
+    if (wordCategories.some((id) => [9, 10, 29].includes(id))) {
       availableTypes.push('spellingTransform');
+    }
+    for (const category of SPELLING_CATEGORIES) {
+      if (category.gameType && mathSettings?.spellingCategories?.map(Number).includes(category.id)) {
+        availableTypes.push(category.gameType);
+      }
     }
   }
   if (hasVocabulary) {

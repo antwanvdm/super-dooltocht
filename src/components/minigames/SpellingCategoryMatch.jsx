@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { generateSpellingProblem, generateWrongCategories, getMainCategoryId } from '../../utils/languageAdapter';
+import { generateSpellingProblem, generateWrongCategories, getMainCategoryId, getCompatibleSpellingCategoryGroup } from '../../utils/languageAdapter';
 import { SPELLING_CATEGORIES } from '../../utils/languageData';
 import SpellingReferenceCard from './SpellingReferenceCard';
 import SpeakButton from './SpeakButton';
@@ -27,14 +27,16 @@ function SpellingCategoryMatch({ mathSettings, onSuccess, onFailure, theme }) {
   const [showReference, setShowReference] = useState(false);
 
   useEffect(() => {
-    const p = generateSpellingProblem(mathSettings);
+    const activeCategories = getCompatibleSpellingCategoryGroup(mathSettings);
+    if (activeCategories.length < 2) return;
+    const p = generateSpellingProblem({ ...mathSettings, spellingCategories: activeCategories });
 
     // Voor cat 9/10: toon de vervoegde vorm als displaywoord
     const displayWord = p.answer || p.word;
 
     const mainId = getMainCategoryId(p.categoryId);
     const correctCat = SPELLING_CATEGORIES.find(c => c.id === mainId);
-    const wrongs = generateWrongCategories(p.categoryId, 3);
+    const wrongs = generateWrongCategories(p.categoryId, 3, activeCategories);
     const allOptions = shuffle([
       { id: mainId, name: correctCat.name, icon: correctCat.icon, correct: true },
       ...wrongs.map(w => ({ ...w, correct: false })),
@@ -60,7 +62,9 @@ function SpellingCategoryMatch({ mathSettings, onSuccess, onFailure, theme }) {
     }
   };
 
-  if (!problem) return null;
+  if (!problem) {
+    return <p className="text-sm text-gray-700">Kies minstens twee spellingonderwerpen die niet overlappen voor dit spel.</p>;
+  }
 
   return (
     <div className="text-center">
@@ -90,7 +94,7 @@ function SpellingCategoryMatch({ mathSettings, onSuccess, onFailure, theme }) {
           if (showFeedback && selected === index) {
             btnClass = option.correct
               ? 'bg-green-500 text-white scale-105'
-              : 'bg-red-500 text-white';
+              : 'bg-orange-500 text-white';
           }
 
           return (
@@ -114,11 +118,11 @@ function SpellingCategoryMatch({ mathSettings, onSuccess, onFailure, theme }) {
         <div className={`mt-4 p-3 rounded-xl text-sm sm:text-base ${
           options[selected]?.correct
             ? 'bg-green-100 text-green-800'
-            : 'bg-red-100 text-red-800'
+            : 'bg-orange-100 text-orange-800'
         }`}>
           {options[selected]?.correct
             ? '✅ Super goed!'
-            : '❌ Jammer, probeer het opnieuw!'
+            : '💪 Bijna! Probeer nog eens!'
           }
         </div>
       )}
@@ -128,6 +132,7 @@ function SpellingCategoryMatch({ mathSettings, onSuccess, onFailure, theme }) {
         <SpellingReferenceCard
           onClose={() => setShowReference(false)}
           theme={theme}
+          selectedCategories={mathSettings?.spellingCategories}
         />
       )}
     </div>
