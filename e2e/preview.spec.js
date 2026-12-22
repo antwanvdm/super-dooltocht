@@ -47,6 +47,16 @@ test.describe('Minigame Preview Page', () => {
     await expect(page.getByText('Richting:')).toBeVisible();
   });
 
+  test('accepts a rhyming word for the boom family', async ({ page }) => {
+    await page.goto('/#/preview-minigames');
+    await page.evaluate(() => { Math.random = () => 0.15; });
+
+    await page.getByRole('button', { name: 'Welk woord rijmt?' }).click();
+    await expect(page.getByText('room', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'droom', exact: true }).click();
+    await expect(page.getByText(/Goed! "room" rijmt op "droom"!/)).toBeVisible();
+  });
+
   test('should open both story problem formats', async ({ page }) => {
     await page.goto('/#/preview-minigames');
 

@@ -310,6 +310,17 @@ describe('generateWrongTransforms', () => {
   });
 });
 
+describe('plural exercises', () => {
+  it('uses the correct plural of boom and avoids ambiguous examples without context', () => {
+    expect(SPELLING_WORDS[10]).toContainEqual({
+      word: 'boom', answer: 'bomen', suffix: '-en',
+    });
+    for (const word of ['been', 'blad', 'volk']) {
+      expect(SPELLING_WORDS[10].some((item) => item.word === word)).toBe(false);
+    }
+  });
+});
+
 // ============================================
 // VOCABULARY PROBLEMS
 // ============================================
@@ -1173,6 +1184,21 @@ describe('RIJM_SETS data integrity', () => {
         expect(word.length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('keeps the boom and bloem rhyme families separate', () => {
+    const boomGroup = RIJM_SETS.find((cluster) => cluster.includes('boom'));
+    const bloemGroup = RIJM_SETS.find((cluster) => cluster.includes('bloem'));
+    expect(boomGroup).toContain('droom');
+    expect(boomGroup).not.toContain('bloem');
+    expect(bloemGroup).toContain('zoem');
+  });
+
+  it('keeps the -aard rhyme family together without duplicate words', () => {
+    const paardGroup = RIJM_SETS.find((cluster) => cluster.includes('paard'));
+    expect(paardGroup).toEqual(expect.arrayContaining(['kaart', 'staart', 'haard', 'vaart']));
+    const words = RIJM_SETS.flat();
+    expect(new Set(words).size).toBe(words.length);
   });
 
   it('easy clusters should be the first 15', () => {

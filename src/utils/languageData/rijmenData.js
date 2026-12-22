@@ -9,7 +9,7 @@ export const RIJM_SETS = [
   // Eenvoudige rijmen (groep 3-4)
   ['kat', 'mat', 'lat', 'rat', 'vat'],
   ['huis', 'muis', 'pluis', 'kruis', 'sluis'],
-  ['boom', 'room', 'droom', 'stroom', 'bloem'],
+  ['boom', 'room', 'droom', 'stroom'],
   ['vis', 'mis', 'nis', 'gis', 'dis'],
   ['been', 'steen', 'teen', 'geen', 'meen'],
   ['maan', 'baan', 'kraan', 'laan', 'haan'],
@@ -19,7 +19,7 @@ export const RIJM_SETS = [
   ['kip', 'lip', 'tip', 'schip', 'dip'],
   ['beer', 'meer', 'weer', 'peer', 'keer'],
   ['hond', 'mond', 'grond', 'rond', 'pond'],
-  ['paard', 'kaart', 'taart', 'baard', 'staart'],
+  ['paard', 'kaart', 'taart', 'baard', 'staart', 'waard', 'haard', 'vaart'],
   ['dak', 'zak', 'bak', 'pak', 'tak'],
   ['bed', 'pet', 'net', 'vet', 'wet', 'red'],
 
@@ -42,7 +42,7 @@ export const RIJM_SETS = [
   ['toren', 'voren', 'horen', 'boren', 'sporen'],
   ['wolk', 'volk', 'tolk', 'kolk', 'dolk'],
   ['draak', 'taak', 'haak', 'kaak', 'raak'],
-  ['waard', 'haard', 'paard', 'staart', 'vaart'],
+  ['boek', 'broek', 'doek', 'hoek', 'koek'],
   ['pruim', 'duim', 'pluim', 'ruim', 'schuim'],
   ['brief', 'dief', 'lief', 'pief', 'grief'],
   ['klomp', 'stomp', 'pomp', 'romp', 'lomp'],
