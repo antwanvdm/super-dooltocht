@@ -169,7 +169,7 @@ export const GAME_NAMES = {
   spellingChooseWord: 'Kies de schrijfwijze',
   spellingTransform: 'Meervoud & verkleinwoord',
   spellingInfinitive: 'Het hele werkwoord',
-  spellingFiniteVerb: 'Zoek de persoonsvorm',
+  spellingFiniteVerb: 'Maak de verleden tijd',
   spellingPunctuation: 'Punt of uitroepteken',
   vocabularyMatch: 'Woordenschat',
   vocabularyMemory: 'Woorden Memory',

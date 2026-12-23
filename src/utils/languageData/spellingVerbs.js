@@ -20,3 +20,27 @@ export const SPELLING_VERBS = [
   { sentence: 'Opa gaf mij een boek.', verb: 'gaf', infinitive: 'geven', distractors: ['Opa', 'mij', 'boek'] },
   { sentence: 'De paarden staan in de wei.', verb: 'staan', infinitive: 'staan', distractors: ['paarden', 'in', 'wei'] },
 ];
+
+export const SPELLING_PAST_TENSE = [
+  { sentence: 'Sam bakt een taart.', verb: 'bakt', answer: 'bakte', distractors: ['bakten', 'baktte', 'bakde'] },
+  { sentence: 'De bal valt op de grond.', verb: 'valt', answer: 'viel', distractors: ['vallen', 'valde', 'vielt'] },
+  { sentence: 'Ik loop naar huis.', verb: 'loop', answer: 'liep', distractors: ['liepen', 'loopte', 'loopt'] },
+  { sentence: 'De hond rent door de tuin.', verb: 'rent', answer: 'rende', distractors: ['rennde', 'renten', 'rent'] },
+  { sentence: 'De vis zwemt in het water.', verb: 'zwemt', answer: 'zwom', distractors: ['zwemde', 'zwommen', 'zwemt'] },
+  { sentence: 'De vogel vliegt boven het huis.', verb: 'vliegt', answer: 'vloog', distractors: ['vliegde', 'vlogen', 'vliegt'] },
+  { sentence: 'De kat slaapt op de bank.', verb: 'slaapt', answer: 'sliep', distractors: ['slaapte', 'sliepen', 'slaapt'] },
+  { sentence: 'De juf leest een boek.', verb: 'leest', answer: 'las', distractors: ['leesde', 'lazen', 'leest'] },
+  { sentence: 'De kikker springt in de sloot.', verb: 'springt', answer: 'sprong', distractors: ['springde', 'sprongen', 'springt'] },
+  { sentence: 'Mijn broer fietst naar het park.', verb: 'fietst', answer: 'fietste', distractors: ['fietsde', 'fietsten', 'fietstte'] },
+  { sentence: 'Ik teken een grote boom.', verb: 'teken', answer: 'tekende', distractors: ['tekenden', 'tekente', 'tekend'] },
+  { sentence: 'Wij spelen op het plein.', verb: 'spelen', answer: 'speelden', distractors: ['speelde', 'speelten', 'spelen'] },
+  { sentence: 'Jullie bouwen een hoge toren.', verb: 'bouwen', answer: 'bouwden', distractors: ['bouwde', 'bouwten', 'bouwen'] },
+  { sentence: 'De kinderen lachen om de grap.', verb: 'lachen', answer: 'lachten', distractors: ['lachte', 'lachden', 'lachen'] },
+  { sentence: 'De baby huilt in haar bedje.', verb: 'huilt', answer: 'huilde', distractors: ['huilden', 'huilte', 'huilt'] },
+  { sentence: 'Mijn moeder kookt lekkere soep.', verb: 'kookt', answer: 'kookte', distractors: ['kookten', 'kookde', 'kookt'] },
+  { sentence: 'Ik geef een boek aan oma.', verb: 'geef', answer: 'gaf', distractors: ['gaven', 'geefde', 'geeft'] },
+  { sentence: 'De paarden staan in de wei.', verb: 'staan', answer: 'stonden', distractors: ['stond', 'staanden', 'staan'] },
+  { sentence: 'Hij wast zijn handen.', verb: 'wast', answer: 'waste', distractors: ['wasten', 'wasde', 'wast'] },
+  { sentence: 'De jongen reist met de trein.', verb: 'reist', answer: 'reisde', distractors: ['reiste', 'reisden', 'reist'] },
+  { sentence: 'De kinderen fietsen naar school.', verb: 'fietsen', answer: 'fietsten', distractors: ['fietste', 'fietsden', 'fietsen'] },
+];

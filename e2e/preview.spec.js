@@ -203,16 +203,35 @@ test.describe('Minigame Preview Page', () => {
     await expect(page.getByText('🎉 Goed zo!')).toBeVisible();
   });
 
-  test('practices a finite verb without revealing the answer after a mistake', async ({ page }) => {
+  test('practices the past tense without revealing the answer after a mistake', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/#/preview-minigames');
     await page.evaluate(() => { Math.random = () => 0; });
-    await page.getByRole('button', { name: 'Zoek de persoonsvorm' }).click();
+    await page.getByRole('button', { name: 'Maak de verleden tijd' }).click();
 
-    await expect(page.getByText('De hond rent door de tuin.')).toBeVisible();
-    await page.getByRole('button', { name: 'hond', exact: true }).click();
+    await expect(page.getByText('Sam bakt een taart.')).toBeVisible();
+    await expect(page.getByText('Wat is de verleden tijd van "bakt" in deze zin?')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.getByRole('button', { name: 'baktte', exact: true }).click();
     await expect(page.getByText('💪 Bijna! Probeer nog eens!')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'rent', exact: true })).not.toHaveClass(/bg-green/);
-    await page.getByRole('button', { name: 'rent', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'bakte', exact: true })).not.toHaveClass(/bg-green/);
+    await page.getByRole('button', { name: 'bakte', exact: true }).click();
+    await expect(page.getByText('🎉 Goed zo!')).toBeVisible();
+  });
+
+  test('practices irregular and plural past tense forms', async ({ page }) => {
+    await page.goto('/#/preview-minigames');
+    await page.evaluate(() => { Math.random = () => 0.05; });
+    await page.getByRole('button', { name: 'Maak de verleden tijd' }).click();
+    await expect(page.getByText('De bal valt op de grond.')).toBeVisible();
+    await page.getByRole('button', { name: 'viel', exact: true }).click();
+    await expect(page.getByText('🎉 Goed zo!')).toBeVisible();
+    await page.getByText('✕', { exact: true }).click();
+
+    await page.evaluate(() => { Math.random = () => 0.53; });
+    await page.getByRole('button', { name: 'Maak de verleden tijd' }).click();
+    await expect(page.getByText('Wij spelen op het plein.')).toBeVisible();
+    await page.getByRole('button', { name: 'speelden', exact: true }).click();
     await expect(page.getByText('🎉 Goed zo!')).toBeVisible();
   });
 

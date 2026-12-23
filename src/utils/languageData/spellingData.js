@@ -118,7 +118,8 @@ export const SPELLING_CATEGORIES = [
   { id: 29, name: 'F wordt v, s wordt z', rule: 'Bij langer maken verandert de f soms in v en de s soms in z.', example: 'brief, brieven', icon: '🔄' },
   { id: 30, name: 'Apostrof', rule: 'Let op de apostrof bij sommige woorden en namen.', example: "'s ochtends, auto's, Anna's", icon: '✍️' },
   { id: 31, name: 'Hele werkwoord', rule: 'Het hele werkwoord vertelt wat iemand kan doen.', example: 'lopen, spelen', icon: '🏃', gameType: 'spellingInfinitive' },
-  { id: 32, name: 'Persoonsvorm', rule: 'De persoonsvorm is een werkwoord dat verandert als je de zin in een andere tijd zet.', example: 'Ik loop, ik liep', icon: '⏰', gameType: 'spellingFiniteVerb' },
+  // Keep the game type for compatibility with saved adventures.
+  { id: 32, name: 'Verleden tijd', rule: 'Zet het werkwoord in de verleden tijd. Let op wie het doet.', example: 'ik loop → ik liep, wij spelen → wij speelden', icon: '⏰', gameType: 'spellingFiniteVerb' },
   { id: 33, name: 'Punt en uitroepteken', rule: 'Een mededeling krijgt meestal een punt. Een uitroep krijgt een uitroepteken.', example: 'Het regent. Pas op!', icon: '❗', gameType: 'spellingPunctuation' },
 ];
 

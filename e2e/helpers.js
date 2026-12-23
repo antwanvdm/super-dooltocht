@@ -235,6 +235,11 @@ export async function startAdventure(
     }
   }
 
+  if (category === 'taal' && operation === 'spelling') {
+    await page.locator('summary').filter({ hasText: 'Luisteren naar klanken' }).click();
+    await page.locator('label').filter({ hasText: 'Hakwoord' }).click();
+  }
+
   // Select adventure length — use the label that has both the name and description
   const lengthSelectors = {
     short: 'Red 2 vriendjes',

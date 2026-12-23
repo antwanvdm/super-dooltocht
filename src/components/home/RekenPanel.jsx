@@ -62,7 +62,7 @@ export default function RekenPanel({ settings, dispatch, set, canStart }) {
             <div className="grid grid-cols-2 gap-2">
               {[
                 { key: 'normal', label: 'Normaal', desc: 'Standaard rekensommen' },
-                { key: 'story', label: 'Contextsommen', desc: 'Reken met een verhaaltje' },
+                { key: 'story', label: 'Verhaaltjes', desc: 'Reken met een contextsommen' },
               ].map(({ key, label, desc }) => (
                 <label
                   key={key}

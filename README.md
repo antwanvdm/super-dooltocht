@@ -125,8 +125,8 @@ This game aims to be:
 
 ### Language (Taal)
 
-- **Spelling** – Choose individual topics within six groups: listening to sounds, short and long vowels, remembered spellings, word parts, changing words, and combining words or using capitals.
-  - Challenge types: identify or connect selected categories, choose a spelling in context, write a word from a spoken sentence with an optional visual alternative, transform plurals or diminutives, identify infinitives or finite verbs, and optionally practice punctuation.
+- **Spelling** – New players choose topics within six groups: listening to sounds, short and long vowels, remembered spellings, word parts, changing words, and combining words or using capitals. Topics start unselected and can also be selected or cleared per group.
+  - Challenge types: identify or connect selected categories, choose a spelling in context, write a word from a spoken sentence with an optional visual alternative, transform plurals or diminutives, identify infinitives, choose past-tense verb forms, and optionally practice punctuation.
   - Category matching and connecting use non-overlapping selected topics; if no compatible pair is selected, other applicable spelling exercises remain available.
   - Every word topic has contextual dictation and spelling-choice examples, including plurals and diminutives; verb and punctuation topics use their own exercises.
   - Apostrophe plurals and expressions such as *'s ochtends* are practiced under the apostrophe topic rather than the plural topic.

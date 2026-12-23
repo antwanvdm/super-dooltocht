@@ -29,7 +29,7 @@ const GAME_COMPONENTS = {
   'spellingChooseWord': lazy(() => lazyRetry(() => import('../../minigames/SpellingChooseWord'))),
   'spellingTransform': lazy(() => lazyRetry(() => import('../../minigames/SpellingTransform'))),
   'spellingInfinitive': lazy(() => lazyRetry(() => import('../../minigames/SpellingInfinitive'))),
-  'spellingFiniteVerb': lazy(() => lazyRetry(() => import('../../minigames/SpellingFiniteVerb'))),
+  'spellingFiniteVerb': lazy(() => lazyRetry(() => import('../../minigames/SpellingPastTense'))),
   'spellingPunctuation': lazy(() => lazyRetry(() => import('../../minigames/SpellingPunctuation'))),
   'vocabularyMatch': lazy(() => lazyRetry(() => import('../../minigames/VocabularyMatch'))),
   'vocabularyMemory': lazy(() => lazyRetry(() => import('../../minigames/VocabularyMemory'))),

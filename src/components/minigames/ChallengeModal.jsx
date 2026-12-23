@@ -30,7 +30,7 @@ const GAME_COMPONENTS = {
   'spellingChooseWord': lazy(() => lazyRetry(() => import('./SpellingChooseWord'))),
   'spellingTransform': lazy(() => lazyRetry(() => import('./SpellingTransform'))),
   'spellingInfinitive': lazy(() => lazyRetry(() => import('./SpellingInfinitive'))),
-  'spellingFiniteVerb': lazy(() => lazyRetry(() => import('./SpellingFiniteVerb'))),
+  'spellingFiniteVerb': lazy(() => lazyRetry(() => import('./SpellingPastTense'))),
   'spellingPunctuation': lazy(() => lazyRetry(() => import('./SpellingPunctuation'))),
   'vocabularyMatch': lazy(() => lazyRetry(() => import('./VocabularyMatch'))),
   'vocabularyMemory': lazy(() => lazyRetry(() => import('./VocabularyMemory'))),

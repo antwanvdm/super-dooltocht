@@ -66,12 +66,21 @@ export default function TaalPanel({ settings, dispatch, set }) {
               {SPELLING_GROUPS.map((group) => {
                 const categories = group.categories.map((id) => SPELLING_CATEGORIES.find((cat) => cat.id === id));
                 const selectedCount = group.categories.filter((id) => spellingCategories.includes(id)).length;
+                const allSelected = selectedCount === categories.length;
                 return (
                   <details key={group.id} className="rounded-lg border border-gray-200 bg-white">
                     <summary className="min-h-11 cursor-pointer px-3 py-2 text-sm font-semibold text-gray-700">
                       {group.icon} {group.name} <span className="text-xs font-normal text-gray-500">({selectedCount}/{categories.length} gekozen)</span>
                     </summary>
                     <div className="space-y-1.5 px-2 pb-2">
+                      <button
+                        type="button"
+                        aria-label={`${allSelected ? 'Alles uitzetten' : 'Alles kiezen'}: ${group.name}`}
+                        onClick={() => dispatch({ type: 'TOGGLE_SPELLING_GROUP', ids: group.categories })}
+                        className="min-h-11 w-full rounded-lg border border-rose-300 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"
+                      >
+                        {allSelected ? 'Alles uitzetten' : 'Alles kiezen'}
+                      </button>
                       {categories.map((category) => {
                         const active = spellingCategories.includes(category.id);
                         return (

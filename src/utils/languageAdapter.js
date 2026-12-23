@@ -17,6 +17,7 @@ import {
   SPELLING_DICTATION,
   SPELLING_WRONG_SPELLINGS,
   SPELLING_VERBS,
+  SPELLING_PAST_TENSE,
   GENERAL_VOCABULARY,
   READING_TEXTS,
   ENGLISH_VOCABULARY,
@@ -170,10 +171,12 @@ export const generateSpellingVerbProblem = (type) => {
       .slice(0, 3).map((entry) => entry.infinitive);
     return { ...item, answer: item.infinitive, options: shuffle([item.infinitive, ...wrongs]) };
   }
-  if (type === 'finite') {
-    return { ...item, answer: item.verb, options: shuffle([item.verb, ...item.distractors]) };
-  }
   throw new Error(`Unknown spelling verb exercise: ${type}`);
+};
+
+export const generateSpellingPastTenseProblem = () => {
+  const item = SPELLING_PAST_TENSE[randBetween(0, SPELLING_PAST_TENSE.length - 1)];
+  return { ...item, options: shuffle([item.answer, ...item.distractors]) };
 };
 
 /**

@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS = {
   timeCalcLevel: 'wholeHours',
   timeCalc24h: false,
   taalOps: { spelling: false, vocabulary: false, reading: false, english: false, rijmen: false, woordsoorten: false },
-  spellingCategories: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+  spellingCategories: [],
   includeThemeVocabulary: true,
   includeThemeReading: true,
   readingLevel: 'short',
@@ -108,7 +108,7 @@ const buildInitialSettings = (saved) => ({
   timeCalcLevel: saved?.timeCalcLevel || DEFAULT_SETTINGS.timeCalcLevel,
   timeCalc24h: saved?.timeCalc24h ?? DEFAULT_SETTINGS.timeCalc24h,
   taalOps: saved?.taalOps || DEFAULT_SETTINGS.taalOps,
-  spellingCategories: saved?.spellingCategories || DEFAULT_SETTINGS.spellingCategories,
+  spellingCategories: saved?.spellingCategories ?? DEFAULT_SETTINGS.spellingCategories,
   includeThemeVocabulary: saved?.includeThemeVocabulary ?? DEFAULT_SETTINGS.includeThemeVocabulary,
   includeThemeReading: saved?.includeThemeReading ?? DEFAULT_SETTINGS.includeThemeReading,
   readingLevel: saved?.readingLevel || DEFAULT_SETTINGS.readingLevel,
@@ -183,6 +183,15 @@ function settingsReducer(state, action) {
         spellingCategories: active
           ? state.spellingCategories.filter(c => c !== action.id)
           : [...state.spellingCategories, action.id],
+      };
+    }
+    case 'TOGGLE_SPELLING_GROUP': {
+      const allSelected = action.ids.every(id => state.spellingCategories.includes(id));
+      return {
+        ...state,
+        spellingCategories: allSelected
+          ? state.spellingCategories.filter(id => !action.ids.includes(id))
+          : [...state.spellingCategories, ...action.ids.filter(id => !state.spellingCategories.includes(id))],
       };
     }
 

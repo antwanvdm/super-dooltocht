@@ -26,6 +26,7 @@ import {
   generateSpellingDictationProblem,
   generateSpellingChoiceProblem,
   generateSpellingVerbProblem,
+  generateSpellingPastTenseProblem,
   getCompatibleSpellingCategoryGroup,
   hasCompatibleSpellingCategories,
   spellingCategoriesAreCompatible,
@@ -37,6 +38,7 @@ import {
   SPELLING_DICTATION,
   SPELLING_WRONG_SPELLINGS,
   SPELLING_VERBS,
+  SPELLING_PAST_TENSE,
   GENERAL_VOCABULARY,
   READING_TEXTS,
   ENGLISH_VOCABULARY,
@@ -366,18 +368,33 @@ describe('spelling dictation and verb exercises', () => {
     expect(generateSpellingChoiceProblem({ spellingCategories: [31] })).toBeNull();
   });
 
-  it('provides a unique answer and sentence-based distractors for both verb exercises', () => {
+  it('provides a unique answer and sentence-based distractors for the infinitive exercise', () => {
     expect(new Set(SPELLING_VERBS.map((item) => item.infinitive)).size).toBe(SPELLING_VERBS.length);
     for (const item of SPELLING_VERBS) {
       expect(item.sentence).toContain(item.verb);
       for (const distractor of item.distractors) expect(item.sentence).toContain(distractor);
     }
-    for (const type of ['infinitive', 'finite']) {
-      const problem = generateSpellingVerbProblem(type);
-      expect(problem.options).toHaveLength(4);
-      expect(new Set(problem.options).size).toBe(4);
-      expect(problem.options).toContain(problem.answer);
+    const problem = generateSpellingVerbProblem('infinitive');
+    expect(problem.options).toHaveLength(4);
+    expect(new Set(problem.options).size).toBe(4);
+    expect(problem.options).toContain(problem.answer);
+  });
+
+  it('provides regular and irregular past tense choices matching the sentence', () => {
+    expect(SPELLING_PAST_TENSE).toEqual(expect.arrayContaining([
+      expect.objectContaining({ verb: 'bakt', answer: 'bakte' }),
+      expect.objectContaining({ verb: 'valt', answer: 'viel' }),
+      expect.objectContaining({ verb: 'loop', answer: 'liep' }),
+      expect.objectContaining({ verb: 'spelen', answer: 'speelden' }),
+    ]));
+    for (const item of SPELLING_PAST_TENSE) {
+      expect(item.sentence).toContain(item.verb);
+      expect(item.distractors).toHaveLength(3);
+      expect(new Set([item.answer, ...item.distractors]).size).toBe(4);
     }
+    const problem = generateSpellingPastTenseProblem();
+    expect(problem.options).toHaveLength(4);
+    expect(problem.options).toContain(problem.answer);
   });
 });
 

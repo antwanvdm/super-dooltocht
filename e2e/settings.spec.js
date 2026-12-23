@@ -137,7 +137,7 @@ test.describe('Home – Settings flow', () => {
     await expect(storyMode).toBeVisible();
     await optionsPanel
       .locator('label')
-      .filter({ hasText: 'Contextsommen' })
+      .filter({ hasText: 'Verhaaltjes' })
       .click();
     await expect(storyMode).toBeChecked();
   });
@@ -294,6 +294,71 @@ test.describe('Home – Settings flow', () => {
     ).toBeVisible();
   });
 
+  test('starts with no spelling topics and selects or clears a group without affecting others', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await categoryTab(page, 'Taal').click();
+    await page.locator('label').filter({ hasText: 'Spelling' }).first().click();
+    const groups = page.getByText('Spellingcategorieën:').locator('..').locator('details');
+    await expect(groups.locator('summary')).toHaveCount(6);
+    for (const summary of await groups.locator('summary').all()) {
+      await expect(summary).toContainText(/\(0\/\d+ gekozen\)/);
+    }
+    await expect(page.getByText('Kies minstens één categorie')).toBeVisible();
+    await page.getByTestId('theme-selector').getByRole('button', { name: 'Ruimte' }).click();
+    await expect(page.getByRole('button', { name: /Kies oefening en wereld/ })).toBeDisabled();
+
+    const sounds = groups.filter({ has: page.locator('summary').filter({ hasText: 'Luisteren naar klanken' }) });
+    const vowels = groups.filter({ has: page.locator('summary').filter({ hasText: 'Korte en lange klanken' }) });
+    await sounds.locator('summary').click();
+    await vowels.locator('summary').click();
+    await vowels.getByRole('button', { name: 'Alles kiezen: Korte en lange klanken' }).click();
+    await expect(vowels.locator('input:checked')).toHaveCount(4);
+    await expect(page.getByRole('button', { name: /Start avontuur/ })).toBeEnabled();
+
+    await sounds.locator('label').filter({ hasText: 'Hakwoord' }).click();
+    await sounds.getByRole('button', { name: 'Alles kiezen: Luisteren naar klanken' }).click();
+    await expect(sounds.locator('input:checked')).toHaveCount(9);
+    await expect(sounds.locator('summary')).toContainText('(9/9 gekozen)');
+    await sounds.getByRole('button', { name: 'Alles uitzetten: Luisteren naar klanken' }).click();
+    await expect(sounds.locator('input:checked')).toHaveCount(0);
+    await expect(vowels.locator('input:checked')).toHaveCount(4);
+    await expect(page.getByRole('button', { name: /Start avontuur/ })).toBeEnabled();
+    await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('super-dooltocht-user-settings')).spellingCategories))
+      .toEqual([11, 17, 18, 19]);
+    await page.reload();
+    for (const emoji of ['🐶', '🍎', '⚽', '🌞']) {
+      await page.getByRole('button', { name: emoji, exact: true }).click();
+    }
+    await page.getByRole('button', { name: 'Dit is mijn code! ✓' }).click();
+    await vowels.locator('summary').click();
+    await expect(vowels.locator('input:checked')).toHaveCount(4);
+    await expect(sounds.locator('summary')).toContainText('(0/9 gekozen)');
+    await vowels.getByRole('button', { name: 'Alles uitzetten: Korte en lange klanken' }).click();
+    await expect(page.getByRole('button', { name: /Kies oefening en wereld/ })).toBeDisabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
+  test('preserves spelling topics saved before the default changed', async ({ page }) => {
+    await expect.poll(async () => page.evaluate(() => localStorage.getItem('super-dooltocht-user-settings'))).not.toBeNull();
+    await page.evaluate(() => {
+      const key = 'super-dooltocht-user-settings';
+      const saved = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key, JSON.stringify({
+        ...saved,
+        exerciseCategory: 'taal',
+        taalOps: { ...saved.taalOps, spelling: true },
+        spellingCategories: [1, 2, 13],
+      }));
+    });
+    await page.reload();
+    for (const emoji of ['🐶', '🍎', '⚽', '🌞']) {
+      await page.getByRole('button', { name: emoji, exact: true }).click();
+    }
+    await page.getByRole('button', { name: 'Dit is mijn code! ✓' }).click();
+    await expect(page.locator('summary').filter({ hasText: 'Luisteren naar klanken' })).toContainText('(2/9 gekozen)');
+    await expect(page.locator('summary').filter({ hasText: 'Woorden en zinnen maken' })).toContainText('(1/3 gekozen)');
+  });
+
   test('keeps existing spelling choices while enabling a new grouped topic', async ({ page }) => {
     await categoryTab(page, 'Taal').click();
     await page.locator('label').filter({ hasText: 'Spelling' }).first().click();
@@ -303,6 +368,7 @@ test.describe('Home – Settings flow', () => {
     const newTopic = page.locator('label').filter({ hasText: 'Ei of ij' });
     const existingTopic = page.locator('label').filter({ hasText: 'Hakwoord' });
     await expect(newTopic.locator('input')).not.toBeChecked();
+    await existingTopic.click();
     await expect(existingTopic.locator('input')).toBeChecked();
     await newTopic.click();
     await existingTopic.click();
